@@ -1,0 +1,2961 @@
+{
+  "trajectory_id": "moby_efd9becb78c8_00548",
+  "project_id": "fim_eval",
+  "metadata": {},
+  "nodes": [
+    {
+      "node_id": 0,
+      "user_message": "Task mode: multi-hunk completion.\nThe requirement spans multiple locations in the codebase. One change (the 'known input hunk') has already been applied as a starting point. You must discover and apply the remaining changes yourself.\n\nKnown input hunk (index=0, already applied):\n- file_path=container.go start_line=59 end_line=59\nAdded lines in this hunk:\n\tCpuShares    int64 // CPU shares (relative weight vs. other containers)\n\nEditing instructions:\n1) The requirement summary describes what needs to be changed.\n2) The known input hunk (below) is one of the changes — it has already been applied.\n3) Explore the repository to find ALL OTHER locations that need changes.\n4) As soon as you understand what needs to be changed at a location, use StringReplace to apply the edit immediately — do not keep reading files.\n5) Do NOT revert or re-edit the known input hunk unless strictly necessary.\n6) After all edits are done, call Finish.\n\nTarget file: container.go\nKnown input hunk range: lines 59-59\n\nRequirement summary:\nAdd CPU shares allocation capability to containers for relative CPU weight control.\n\nContext:\n```python\n\tArgs []string\n\n\tConfig *Config\n\tState  State\n\tImage  string\n\n\tnetwork         *NetworkInterface\n\tNetworkSettings *NetworkSettings\n\n\tSysInitPath    string\n\tResolvConfPath string\n\n\tcmd       *exec.Cmd\n\tstdout    *writeBroadcaster\n\tstderr    *writeBroadcaster\n\tstdin     io.ReadCloser\n\tstdinPipe io.WriteCloser\n\tptyMaster io.Closer\n\n\truntime *Runtime\n\n\twaitLock chan struct{}\n\tVolumes  map[string]string\n}\n\ntype Config struct {\n\tHostname     string\n\tUser         string\n\tMemory       int64 // Memory limit (in bytes)\n\tMemorySwap   int64 // Total memory usage (memory + swap); set `-1' to disable swap\n\tCpuShares    int64 // CPU shares (relative weight vs. other containers)\n\tAttachStdin  bool\n\tAttachStdout bool\n\tAttachStderr bool\n\tPortSpecs    []string\n\tTty          bool // Attach standard streams to a tty, including stdin if it is not closed.\n\tOpenStdin    bool // Open stdin\n\tStdinOnce    bool // If true, close stdin after the 1 attached client disconnects.\n\tEnv          []string\n\tCmd          []string\n\tDns          []string\n\tImage        string // Name of the image as it was passed by the operator (eg. could be symbolic)\n\tVolumes      map[string]struct{}\n\tVolumesFrom  string\n}\n\nfunc ParseRun(args []string, stdout io.Writer, capabilities *Capabilities) (*Config, error) {\n\tcmd := rcli.Subcmd(stdout, \"run\", \"[OPTIONS] IMAGE COMMAND [ARG...]\", \"Run a command in a new container\")\n\tif len(args) > 0 && args[0] != \"--help\" {\n\t\tcmd.SetOutput(ioutil.Discard)\n\t}\n\n\tflHostname := cmd.String(\"h\", \"\", \"Container host name\")\n\tflUser := cmd.String(\"u\", \"\", \"Username or UID\")\n\tflDetach := cmd.Bool(\"d\", false, \"Detached mode: leave the container running in the background\")\n\tflAttach := NewAttachOpts()\n\tcmd.Var(flAttach, \"a\", \"Attach to stdin, stdout or stderr.\")\n\tflStdin := cmd.Bool(\"i\", false, \"Keep stdin open even if not attached\")\n\tflTty := cmd.Bool(\"t\", false, \"Allocate a pseudo-tty\")\n\tflMemory := cmd.Int64(\"m\", 0, \"Memory limit (in bytes)\")\n\n\n```\n\n",
+      "file_context": {
+        "max_tokens": 8000,
+        "files": [],
+        "test_files": []
+      },
+      "action_steps": [],
+      "parent_id": null
+    },
+    {
+      "node_id": 1,
+      "assistant_message": "",
+      "action_steps": [
+        {
+          "action": {
+            "thought": "Need modify container.go likely ParseRun add flag and assign to Config; maybe hostconfig etc but task says target file container.go. Let's inspect relevant sections.",
+            "action_args_class": "moatless.actions.think.ThinkArgs"
+          },
+          "observation": {
+            "message": "The thought was logged",
+            "terminal": false,
+            "artifact_changes": []
+          },
+          "start_time": "2026-06-08T03:50:33.362186",
+          "end_time": "2026-06-08T03:50:33.362252"
+        }
+      ],
+      "file_context": {
+        "max_tokens": 8000,
+        "files": [],
+        "test_files": []
+      },
+      "possible_actions": [
+        "GrepTool",
+        "ListFiles",
+        "ViewCode",
+        "ReadFile",
+        "Think",
+        "StringReplace",
+        "Finish"
+      ],
+      "completions": {
+        "build_action": {
+          "model": "openai/gpt-5.3-codex",
+          "start_time": 1780890631450.785,
+          "end_time": 1780890633362.0183,
+          "attempts": [
+            {
+              "start_time": 1780890631450.785,
+              "end_time": 1780890633361.8936,
+              "success": true,
+              "attempt_number": 1,
+              "usage": {
+                "completion_cost": 0.0023667,
+                "completion_tokens": 48,
+                "prompt_tokens": 2466,
+                "cache_read_tokens": 1664,
+                "cache_write_tokens": 0
+              }
+            }
+          ]
+        }
+      },
+      "output": {
+        "message": "The thought was logged",
+        "terminal": false,
+        "artifact_changes": [],
+        "execution_completion": null
+      },
+      "parent_id": 0
+    },
+    {
+      "node_id": 2,
+      "assistant_message": "",
+      "action_steps": [
+        {
+          "action": {
+            "file_path": "container.go",
+            "start_line": 1,
+            "end_line": 220,
+            "action_args_class": "moatless.actions.read_file.ReadFileArgs"
+          },
+          "observation": {
+            "message": "```container.go lines 1-200\npackage docker\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n\t\"github.com/dotcloud/docker/rcli\"\n\t\"github.com/kr/pty\"\n\t\"io\"\n\t\"io/ioutil\"\n\t\"log\"\n\t\"os\"\n\t\"os/exec\"\n\t\"path\"\n\t\"sort\"\n\t\"strconv\"\n\t\"strings\"\n\t\"syscall\"\n\t\"time\"\n)\n\ntype Container struct {\n\troot string\n\n\tId string\n\n\tCreated time.Time\n\n\tPath string\n\tArgs []string\n\n\tConfig *Config\n\tState  State\n\tImage  string\n\n\tnetwork         *NetworkInterface\n\tNetworkSettings *NetworkSettings\n\n\tSysInitPath    string\n\tResolvConfPath string\n\n\tcmd       *exec.Cmd\n\tstdout    *writeBroadcaster\n\tstderr    *writeBroadcaster\n\tstdin     io.ReadCloser\n\tstdinPipe io.WriteCloser\n\tptyMaster io.Closer\n\n\truntime *Runtime\n\n\twaitLock chan struct{}\n\tVolumes  map[string]string\n}\n\ntype Config struct {\n\tHostname     string\n\tUser         string\n\tMemory       int64 // Memory limit (in bytes)\n\tMemorySwap   int64 // Total memory usage (memory + swap); set `-1' to disable swap\n\tCpuShares    int64 // CPU shares (relative weight vs. other containers)\n\tAttachStdin  bool\n\tAttachStdout bool\n\tAttachStderr bool\n\tPortSpecs    []string\n\tTty          bool // Attach standard streams to a tty, including stdin if it is not closed.\n\tOpenStdin    bool // Open stdin\n\tStdinOnce    bool // If true, close stdin after the 1 attached client disconnects.\n\tEnv          []string\n\tCmd          []string\n\tDns          []string\n\tImage        string // Name of the image as it was passed by the operator (eg. could be symbolic)\n\tVolumes      map[string]struct{}\n\tVolumesFrom  string\n}\n\nfunc ParseRun(args []string, stdout io.Writer, capabilities *Capabilities) (*Config, error) {\n\tcmd := rcli.Subcmd(stdout, \"run\", \"[OPTIONS] IMAGE COMMAND [ARG...]\", \"Run a command in a new container\")\n\tif len(args) > 0 && args[0] != \"--help\" {\n\t\tcmd.SetOutput(ioutil.Discard)\n\t}\n\n\tflHostname := cmd.String(\"h\", \"\", \"Container host name\")\n\tflUser := cmd.String(\"u\", \"\", \"Username or UID\")\n\tflDetach := cmd.Bool(\"d\", false, \"Detached mode: leave the container running in the background\")\n\tflAttach := NewAttachOpts()\n\tcmd.Var(flAttach, \"a\", \"Attach to stdin, stdout or stderr.\")\n\tflStdin := cmd.Bool(\"i\", false, \"Keep stdin open even if not attached\")\n\tflTty := cmd.Bool(\"t\", false, \"Allocate a pseudo-tty\")\n\tflMemory := cmd.Int64(\"m\", 0, \"Memory limit (in bytes)\")\n\n\tif *flMemory > 0 && !capabilities.MemoryLimit {\n\t\tfmt.Fprintf(stdout, \"WARNING: Your kernel does not support memory limit capabilities. Limitation discarded.\\n\")\n\t\t*flMemory = 0\n\t}\n\n\tvar flPorts ListOpts\n\tcmd.Var(&flPorts, \"p\", \"Expose a container's port to the host (use 'docker port' to see the actual mapping)\")\n\n\tvar flEnv ListOpts\n\tcmd.Var(&flEnv, \"e\", \"Set environment variables\")\n\n\tvar flDns ListOpts\n\tcmd.Var(&flDns, \"dns\", \"Set custom dns servers\")\n\n\tflVolumes := NewPathOpts()\n\tcmd.Var(flVolumes, \"v\", \"Attach a data volume\")\n\n\tflVolumesFrom := cmd.String(\"volumes-from\", \"\", \"Mount volumes from the specified container\")\n\n\tif err := cmd.Parse(args); err != nil {\n\t\treturn nil, err\n\t}\n\tif *flDetach && len(flAttach) > 0 {\n\t\treturn nil, fmt.Errorf(\"Conflicting options: -a and -d\")\n\t}\n\t// If neither -d or -a are set, attach to everything by default\n\tif len(flAttach) == 0 && !*flDetach {\n\t\tif !*flDetach {\n\t\t\tflAttach.Set(\"stdout\")\n\t\t\tflAttach.Set(\"stderr\")\n\t\t\tif *flStdin {\n\t\t\t\tflAttach.Set(\"stdin\")\n\t\t\t}\n\t\t}\n\t}\n\tparsedArgs := cmd.Args()\n\trunCmd := []string{}\n\timage := \"\"\n\tif len(parsedArgs) >= 1 {\n\t\timage = cmd.Arg(0)\n\t}\n\tif len(parsedArgs) > 1 {\n\t\trunCmd = parsedArgs[1:]\n\t}\n\tconfig := &Config{\n\t\tHostname:     *flHostname,\n\t\tPortSpecs:    flPorts,\n\t\tUser:         *flUser,\n\t\tTty:          *flTty,\n\t\tOpenStdin:    *flStdin,\n\t\tMemory:       *flMemory,\n\t\tAttachStdin:  flAttach.Get(\"stdin\"),\n\t\tAttachStdout: flAttach.Get(\"stdout\"),\n\t\tAttachStderr: flAttach.Get(\"stderr\"),\n\t\tEnv:          flEnv,\n\t\tCmd:          runCmd,\n\t\tDns:          flDns,\n\t\tImage:        image,\n\t\tVolumes:      flVolumes,\n\t\tVolumesFrom:  *flVolumesFrom,\n\t}\n\n\tif *flMemory > 0 && !capabilities.SwapLimit {\n\t\tfmt.Fprintf(stdout, \"WARNING: Your kernel does not support swap limit capabilities. Limitation discarded.\\n\")\n\t\tconfig.MemorySwap = -1\n\t}\n\n\t// When allocating stdin in attached mode, close stdin at client disconnect\n\tif config.OpenStdin && config.AttachStdin {\n\t\tconfig.StdinOnce = true\n\t}\n\treturn config, nil\n}\n\ntype NetworkSettings struct {\n\tIpAddress   string\n\tIpPrefixLen int\n\tGateway     string\n\tBridge      string\n\tPortMapping map[string]string\n}\n\n// String returns a human-readable description of the port mapping defined in the settings\nfunc (settings *NetworkSettings) PortMappingHuman() string {\n\tvar mapping []string\n\tfor private, public := range settings.PortMapping {\n\t\tmapping = append(mapping, fmt.Sprintf(\"%s->%s\", public, private))\n\t}\n\tsort.Strings(mapping)\n\treturn strings.Join(mapping, \", \")\n}\n\n// Inject the io.Reader at the given path. Note: do not close the reader\nfunc (container *Container) Inject(file io.Reader, pth string) error {\n\t// Make sure the directory exists\n\tif err := os.MkdirAll(path.Join(container.rwPath(), path.Dir(pth)), 0755); err != nil {\n\t\treturn err\n\t}\n\t// FIXME: Handle permissions/already existing dest\n\tdest, err := os.Create(path.Join(container.rwPath(), pth))\n\tif err != nil {\n\t\treturn err\n\t}\n\tif _, err := io.Copy(dest, file); err != nil {\n\t\treturn err\n\t}\n\treturn nil\n}\n\nfunc (container *Container) Cmd() *exec.Cmd {\n\treturn container.cmd\n\n... (truncated at 200 lines)\n```",
+            "summary": "Read lines 1-200 from container.go",
+            "terminal": false,
+            "artifact_changes": [
+              {
+                "artifact_id": "container.go",
+                "artifact_type": "file",
+                "change_type": "added",
+                "properties": {
+                  "token_count": 1437
+                },
+                "actor": "assistant"
+              }
+            ]
+          },
+          "start_time": "2026-06-08T03:50:36.226128",
+          "end_time": "2026-06-08T03:50:36.306119"
+        }
+      ],
+      "file_context": {
+        "max_tokens": 8000,
+        "files": [
+          {
+            "file_path": "container.go",
+            "spans": [
+              {
+                "span_id": "impl",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Container",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:5",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Config",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:6",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "ParseRun",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:7",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "NetworkSettings",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:8",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "PortMappingHuman",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:10",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Inject",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:12",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Cmd",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              }
+            ],
+            "show_all_spans": false,
+            "patch": null
+          }
+        ],
+        "test_files": []
+      },
+      "possible_actions": [
+        "GrepTool",
+        "ListFiles",
+        "ViewCode",
+        "ReadFile",
+        "Think",
+        "StringReplace",
+        "Finish"
+      ],
+      "completions": {
+        "build_action": {
+          "model": "openai/gpt-5.3-codex",
+          "start_time": 1780890633363.8154,
+          "end_time": 1780890636225.9382,
+          "attempts": [
+            {
+              "start_time": 1780890633363.8154,
+              "end_time": 1780890636225.7747,
+              "success": true,
+              "attempt_number": 1,
+              "usage": {
+                "completion_cost": 0.0024265499999999995,
+                "completion_tokens": 30,
+                "prompt_tokens": 2529,
+                "cache_read_tokens": 1536,
+                "cache_write_tokens": 0
+              }
+            }
+          ]
+        }
+      },
+      "output": {
+        "message": "```container.go lines 1-200\npackage docker\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n\t\"github.com/dotcloud/docker/rcli\"\n\t\"github.com/kr/pty\"\n\t\"io\"\n\t\"io/ioutil\"\n\t\"log\"\n\t\"os\"\n\t\"os/exec\"\n\t\"path\"\n\t\"sort\"\n\t\"strconv\"\n\t\"strings\"\n\t\"syscall\"\n\t\"time\"\n)\n\ntype Container struct {\n\troot string\n\n\tId string\n\n\tCreated time.Time\n\n\tPath string\n\tArgs []string\n\n\tConfig *Config\n\tState  State\n\tImage  string\n\n\tnetwork         *NetworkInterface\n\tNetworkSettings *NetworkSettings\n\n\tSysInitPath    string\n\tResolvConfPath string\n\n\tcmd       *exec.Cmd\n\tstdout    *writeBroadcaster\n\tstderr    *writeBroadcaster\n\tstdin     io.ReadCloser\n\tstdinPipe io.WriteCloser\n\tptyMaster io.Closer\n\n\truntime *Runtime\n\n\twaitLock chan struct{}\n\tVolumes  map[string]string\n}\n\ntype Config struct {\n\tHostname     string\n\tUser         string\n\tMemory       int64 // Memory limit (in bytes)\n\tMemorySwap   int64 // Total memory usage (memory + swap); set `-1' to disable swap\n\tCpuShares    int64 // CPU shares (relative weight vs. other containers)\n\tAttachStdin  bool\n\tAttachStdout bool\n\tAttachStderr bool\n\tPortSpecs    []string\n\tTty          bool // Attach standard streams to a tty, including stdin if it is not closed.\n\tOpenStdin    bool // Open stdin\n\tStdinOnce    bool // If true, close stdin after the 1 attached client disconnects.\n\tEnv          []string\n\tCmd          []string\n\tDns          []string\n\tImage        string // Name of the image as it was passed by the operator (eg. could be symbolic)\n\tVolumes      map[string]struct{}\n\tVolumesFrom  string\n}\n\nfunc ParseRun(args []string, stdout io.Writer, capabilities *Capabilities) (*Config, error) {\n\tcmd := rcli.Subcmd(stdout, \"run\", \"[OPTIONS] IMAGE COMMAND [ARG...]\", \"Run a command in a new container\")\n\tif len(args) > 0 && args[0] != \"--help\" {\n\t\tcmd.SetOutput(ioutil.Discard)\n\t}\n\n\tflHostname := cmd.String(\"h\", \"\", \"Container host name\")\n\tflUser := cmd.String(\"u\", \"\", \"Username or UID\")\n\tflDetach := cmd.Bool(\"d\", false, \"Detached mode: leave the container running in the background\")\n\tflAttach := NewAttachOpts()\n\tcmd.Var(flAttach, \"a\", \"Attach to stdin, stdout or stderr.\")\n\tflStdin := cmd.Bool(\"i\", false, \"Keep stdin open even if not attached\")\n\tflTty := cmd.Bool(\"t\", false, \"Allocate a pseudo-tty\")\n\tflMemory := cmd.Int64(\"m\", 0, \"Memory limit (in bytes)\")\n\n\tif *flMemory > 0 && !capabilities.MemoryLimit {\n\t\tfmt.Fprintf(stdout, \"WARNING: Your kernel does not support memory limit capabilities. Limitation discarded.\\n\")\n\t\t*flMemory = 0\n\t}\n\n\tvar flPorts ListOpts\n\tcmd.Var(&flPorts, \"p\", \"Expose a container's port to the host (use 'docker port' to see the actual mapping)\")\n\n\tvar flEnv ListOpts\n\tcmd.Var(&flEnv, \"e\", \"Set environment variables\")\n\n\tvar flDns ListOpts\n\tcmd.Var(&flDns, \"dns\", \"Set custom dns servers\")\n\n\tflVolumes := NewPathOpts()\n\tcmd.Var(flVolumes, \"v\", \"Attach a data volume\")\n\n\tflVolumesFrom := cmd.String(\"volumes-from\", \"\", \"Mount volumes from the specified container\")\n\n\tif err := cmd.Parse(args); err != nil {\n\t\treturn nil, err\n\t}\n\tif *flDetach && len(flAttach) > 0 {\n\t\treturn nil, fmt.Errorf(\"Conflicting options: -a and -d\")\n\t}\n\t// If neither -d or -a are set, attach to everything by default\n\tif len(flAttach) == 0 && !*flDetach {\n\t\tif !*flDetach {\n\t\t\tflAttach.Set(\"stdout\")\n\t\t\tflAttach.Set(\"stderr\")\n\t\t\tif *flStdin {\n\t\t\t\tflAttach.Set(\"stdin\")\n\t\t\t}\n\t\t}\n\t}\n\tparsedArgs := cmd.Args()\n\trunCmd := []string{}\n\timage := \"\"\n\tif len(parsedArgs) >= 1 {\n\t\timage = cmd.Arg(0)\n\t}\n\tif len(parsedArgs) > 1 {\n\t\trunCmd = parsedArgs[1:]\n\t}\n\tconfig := &Config{\n\t\tHostname:     *flHostname,\n\t\tPortSpecs:    flPorts,\n\t\tUser:         *flUser,\n\t\tTty:          *flTty,\n\t\tOpenStdin:    *flStdin,\n\t\tMemory:       *flMemory,\n\t\tAttachStdin:  flAttach.Get(\"stdin\"),\n\t\tAttachStdout: flAttach.Get(\"stdout\"),\n\t\tAttachStderr: flAttach.Get(\"stderr\"),\n\t\tEnv:          flEnv,\n\t\tCmd:          runCmd,\n\t\tDns:          flDns,\n\t\tImage:        image,\n\t\tVolumes:      flVolumes,\n\t\tVolumesFrom:  *flVolumesFrom,\n\t}\n\n\tif *flMemory > 0 && !capabilities.SwapLimit {\n\t\tfmt.Fprintf(stdout, \"WARNING: Your kernel does not support swap limit capabilities. Limitation discarded.\\n\")\n\t\tconfig.MemorySwap = -1\n\t}\n\n\t// When allocating stdin in attached mode, close stdin at client disconnect\n\tif config.OpenStdin && config.AttachStdin {\n\t\tconfig.StdinOnce = true\n\t}\n\treturn config, nil\n}\n\ntype NetworkSettings struct {\n\tIpAddress   string\n\tIpPrefixLen int\n\tGateway     string\n\tBridge      string\n\tPortMapping map[string]string\n}\n\n// String returns a human-readable description of the port mapping defined in the settings\nfunc (settings *NetworkSettings) PortMappingHuman() string {\n\tvar mapping []string\n\tfor private, public := range settings.PortMapping {\n\t\tmapping = append(mapping, fmt.Sprintf(\"%s->%s\", public, private))\n\t}\n\tsort.Strings(mapping)\n\treturn strings.Join(mapping, \", \")\n}\n\n// Inject the io.Reader at the given path. Note: do not close the reader\nfunc (container *Container) Inject(file io.Reader, pth string) error {\n\t// Make sure the directory exists\n\tif err := os.MkdirAll(path.Join(container.rwPath(), path.Dir(pth)), 0755); err != nil {\n\t\treturn err\n\t}\n\t// FIXME: Handle permissions/already existing dest\n\tdest, err := os.Create(path.Join(container.rwPath(), pth))\n\tif err != nil {\n\t\treturn err\n\t}\n\tif _, err := io.Copy(dest, file); err != nil {\n\t\treturn err\n\t}\n\treturn nil\n}\n\nfunc (container *Container) Cmd() *exec.Cmd {\n\treturn container.cmd\n\n... (truncated at 200 lines)\n```",
+        "summary": "Read lines 1-200 from container.go",
+        "terminal": false,
+        "artifact_changes": [
+          {
+            "artifact_id": "container.go",
+            "artifact_type": "file",
+            "change_type": "added",
+            "properties": {
+              "token_count": 1437
+            },
+            "actor": "assistant"
+          }
+        ],
+        "execution_completion": null
+      },
+      "parent_id": 1
+    },
+    {
+      "node_id": 3,
+      "assistant_message": "",
+      "action_steps": [
+        {
+          "action": {
+            "pattern": "CpuShares|cpu-shares|Cgroup|MemorySwap",
+            "include": "container.go",
+            "max_results": 20,
+            "action_args_class": "moatless.actions.grep_tool.GrepToolArgs"
+          },
+          "observation": {
+            "message": "Found 4 matches for regex pattern 'CpuShares|cpu-shares|Cgroup|MemorySwap' in files matching 'container.go'\n\n📄 container.go\n    Line 58: MemorySwap   int64 // Total memory usage (memory + swap); set `-1' to disable swap\n    Line 59: CpuShares    int64 // CPU shares (relative weight vs. other containers)\n    Line 154: config.MemorySwap = -1\n    Line 423: container.Config.MemorySwap = -1\n\n",
+            "summary": "Found 4 matches in 1 files",
+            "terminal": false,
+            "properties": {
+              "total_matches": 4,
+              "total_files": 1,
+              "matches": [
+                {
+                  "file_path": "container.go",
+                  "line_num": 58,
+                  "content": "MemorySwap   int64 // Total memory usage (memory + swap); set `-1' to disable swap"
+                },
+                {
+                  "file_path": "container.go",
+                  "line_num": 59,
+                  "content": "CpuShares    int64 // CPU shares (relative weight vs. other containers)"
+                },
+                {
+                  "file_path": "container.go",
+                  "line_num": 154,
+                  "content": "config.MemorySwap = -1"
+                },
+                {
+                  "file_path": "container.go",
+                  "line_num": 423,
+                  "content": "container.Config.MemorySwap = -1"
+                }
+              ],
+              "max_results": 20,
+              "pattern": "CpuShares|cpu-shares|Cgroup|MemorySwap",
+              "include": "container.go"
+            },
+            "artifact_changes": []
+          },
+          "start_time": "2026-06-08T03:50:38.124686",
+          "end_time": "2026-06-08T03:50:38.149837"
+        }
+      ],
+      "file_context": {
+        "max_tokens": 8000,
+        "files": [
+          {
+            "file_path": "container.go",
+            "spans": [
+              {
+                "span_id": "impl",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Container",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:5",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Config",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:6",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "ParseRun",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:7",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "NetworkSettings",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:8",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "PortMappingHuman",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:10",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Inject",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:12",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Cmd",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              }
+            ],
+            "show_all_spans": false,
+            "patch": null
+          }
+        ],
+        "test_files": []
+      },
+      "possible_actions": [
+        "GrepTool",
+        "ListFiles",
+        "ViewCode",
+        "ReadFile",
+        "Think",
+        "StringReplace",
+        "Finish"
+      ],
+      "completions": {
+        "build_action": {
+          "model": "openai/gpt-5.3-codex",
+          "start_time": 1780890636309.3962,
+          "end_time": 1780890638124.514,
+          "attempts": [
+            {
+              "start_time": 1780890636309.3962,
+              "end_time": 1780890638124.3823,
+              "success": true,
+              "attempt_number": 1,
+              "usage": {
+                "completion_cost": 0.0038066000000000003,
+                "completion_tokens": 40,
+                "prompt_tokens": 4044,
+                "cache_read_tokens": 2432,
+                "cache_write_tokens": 0
+              }
+            }
+          ]
+        }
+      },
+      "output": {
+        "message": "Found 4 matches for regex pattern 'CpuShares|cpu-shares|Cgroup|MemorySwap' in files matching 'container.go'\n\n📄 container.go\n    Line 58: MemorySwap   int64 // Total memory usage (memory + swap); set `-1' to disable swap\n    Line 59: CpuShares    int64 // CPU shares (relative weight vs. other containers)\n    Line 154: config.MemorySwap = -1\n    Line 423: container.Config.MemorySwap = -1\n\n",
+        "summary": "Found 4 matches in 1 files",
+        "terminal": false,
+        "properties": {
+          "total_matches": 4,
+          "total_files": 1,
+          "matches": [
+            {
+              "file_path": "container.go",
+              "line_num": 58,
+              "content": "MemorySwap   int64 // Total memory usage (memory + swap); set `-1' to disable swap"
+            },
+            {
+              "file_path": "container.go",
+              "line_num": 59,
+              "content": "CpuShares    int64 // CPU shares (relative weight vs. other containers)"
+            },
+            {
+              "file_path": "container.go",
+              "line_num": 154,
+              "content": "config.MemorySwap = -1"
+            },
+            {
+              "file_path": "container.go",
+              "line_num": 423,
+              "content": "container.Config.MemorySwap = -1"
+            }
+          ],
+          "max_results": 20,
+          "pattern": "CpuShares|cpu-shares|Cgroup|MemorySwap",
+          "include": "container.go"
+        },
+        "artifact_changes": [],
+        "execution_completion": null
+      },
+      "parent_id": 2
+    },
+    {
+      "node_id": 4,
+      "assistant_message": "",
+      "action_steps": [
+        {
+          "action": {
+            "file_path": "container.go",
+            "start_line": 380,
+            "end_line": 460,
+            "action_args_class": "moatless.actions.read_file.ReadFileArgs"
+          },
+          "observation": {
+            "message": "```container.go lines 380-460\n\treturn Go(func() error {\n\t\tif cStdout != nil {\n\t\t\tdefer cStdout.Close()\n\t\t}\n\t\tif cStderr != nil {\n\t\t\tdefer cStderr.Close()\n\t\t}\n\t\t// FIXME: how do clean up the stdin goroutine without the unwanted side effect\n\t\t// of closing the passed stdin? Add an intermediary io.Pipe?\n\t\tfor i := 0; i < nJobs; i += 1 {\n\t\t\tDebugf(\"Waiting for job %d/%d\\n\", i+1, nJobs)\n\t\t\tif err := <-errors; err != nil {\n\t\t\t\tDebugf(\"Job %d returned error %s. Aborting all jobs\\n\", i+1, err)\n\t\t\t\treturn err\n\t\t\t}\n\t\t\tDebugf(\"Job %d completed successfully\\n\", i+1)\n\t\t}\n\t\tDebugf(\"All jobs completed successfully\\n\")\n\t\treturn nil\n\t})\n}\n\nfunc (container *Container) Start() error {\n\tcontainer.State.lock()\n\tdefer container.State.unlock()\n\n\tif container.State.Running {\n\t\treturn fmt.Errorf(\"The container %s is already running.\", container.Id)\n\t}\n\tif err := container.EnsureMounted(); err != nil {\n\t\treturn err\n\t}\n\tif err := container.allocateNetwork(); err != nil {\n\t\treturn err\n\t}\n\n\t// Make sure the config is compatible with the current kernel\n\tif container.Config.Memory > 0 && !container.runtime.capabilities.MemoryLimit {\n\t\tlog.Printf(\"WARNING: Your kernel does not support memory limit capabilities. Limitation discarded.\\n\")\n\t\tcontainer.Config.Memory = 0\n\t}\n\tif container.Config.Memory > 0 && !container.runtime.capabilities.SwapLimit {\n\t\tlog.Printf(\"WARNING: Your kernel does not support swap limit capabilities. Limitation discarded.\\n\")\n\t\tcontainer.Config.MemorySwap = -1\n\t}\n\tcontainer.Volumes = make(map[string]string)\n\n\t// Create the requested volumes volumes\n\tfor volPath := range container.Config.Volumes {\n\t\tif c, err := container.runtime.volumes.Create(nil, container, \"\", \"\", nil); err != nil {\n\t\t\treturn err\n\t\t} else {\n\t\t\tif err := os.MkdirAll(path.Join(container.RootfsPath(), volPath), 0755); err != nil {\n\t\t\t\treturn nil\n\t\t\t}\n\t\t\tcontainer.Volumes[volPath] = c.Id\n\t\t}\n\t}\n\n\tif container.Config.VolumesFrom != \"\" {\n\t\tc := container.runtime.Get(container.Config.VolumesFrom)\n\t\tif c == nil {\n\t\t\treturn fmt.Errorf(\"Container %s not found. Impossible to mount its volumes\", container.Id)\n\t\t}\n\t\tfor volPath, id := range c.Volumes {\n\t\t\tif _, exists := container.Volumes[volPath]; exists {\n\t\t\t\treturn fmt.Errorf(\"The requested volume %s overlap one of the volume of the container %s\", volPath, c.Id)\n\t\t\t}\n\t\t\tif err := os.MkdirAll(path.Join(container.RootfsPath(), volPath), 0755); err != nil {\n\t\t\t\treturn nil\n\t\t\t}\n\t\t\tcontainer.Volumes[volPath] = id\n\t\t}\n\t}\n\n\tif err := container.generateLXCConfig(); err != nil {\n\t\treturn err\n\t}\n\n\tparams := []string{\n\t\t\"-n\", container.Id,\n```",
+            "summary": "Read lines 380-460 from container.go",
+            "terminal": false,
+            "artifact_changes": [
+              {
+                "artifact_id": "container.go",
+                "artifact_type": "file",
+                "change_type": "added",
+                "properties": {
+                  "token_count": 1655
+                },
+                "actor": "assistant"
+              }
+            ]
+          },
+          "start_time": "2026-06-08T03:50:41.787765",
+          "end_time": "2026-06-08T03:50:41.944233"
+        }
+      ],
+      "file_context": {
+        "max_tokens": 8000,
+        "files": [
+          {
+            "file_path": "container.go",
+            "spans": [
+              {
+                "span_id": "impl",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Container",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:5",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Config",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:6",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "ParseRun",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:7",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "NetworkSettings",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:8",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "PortMappingHuman",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:10",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Inject",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:12",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Cmd",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Attach",
+                "start_line": 380,
+                "end_line": 380,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:20",
+                "start_line": 380,
+                "end_line": 380,
+                "pinned": false
+              },
+              {
+                "span_id": "Start",
+                "start_line": 380,
+                "end_line": 380,
+                "pinned": false
+              }
+            ],
+            "show_all_spans": false,
+            "patch": null
+          }
+        ],
+        "test_files": []
+      },
+      "possible_actions": [
+        "GrepTool",
+        "ListFiles",
+        "ViewCode",
+        "ReadFile",
+        "Think",
+        "StringReplace",
+        "Finish"
+      ],
+      "completions": {
+        "build_action": {
+          "model": "openai/gpt-5.3-codex",
+          "start_time": 1780890638154.5667,
+          "end_time": 1780890641787.5671,
+          "attempts": [
+            {
+              "start_time": 1780890638154.5667,
+              "end_time": 1780890641787.4055,
+              "success": true,
+              "attempt_number": 1,
+              "usage": {
+                "completion_cost": 0.00152565,
+                "completion_tokens": 30,
+                "prompt_tokens": 4203,
+                "cache_read_tokens": 3968,
+                "cache_write_tokens": 0
+              }
+            }
+          ]
+        }
+      },
+      "output": {
+        "message": "```container.go lines 380-460\n\treturn Go(func() error {\n\t\tif cStdout != nil {\n\t\t\tdefer cStdout.Close()\n\t\t}\n\t\tif cStderr != nil {\n\t\t\tdefer cStderr.Close()\n\t\t}\n\t\t// FIXME: how do clean up the stdin goroutine without the unwanted side effect\n\t\t// of closing the passed stdin? Add an intermediary io.Pipe?\n\t\tfor i := 0; i < nJobs; i += 1 {\n\t\t\tDebugf(\"Waiting for job %d/%d\\n\", i+1, nJobs)\n\t\t\tif err := <-errors; err != nil {\n\t\t\t\tDebugf(\"Job %d returned error %s. Aborting all jobs\\n\", i+1, err)\n\t\t\t\treturn err\n\t\t\t}\n\t\t\tDebugf(\"Job %d completed successfully\\n\", i+1)\n\t\t}\n\t\tDebugf(\"All jobs completed successfully\\n\")\n\t\treturn nil\n\t})\n}\n\nfunc (container *Container) Start() error {\n\tcontainer.State.lock()\n\tdefer container.State.unlock()\n\n\tif container.State.Running {\n\t\treturn fmt.Errorf(\"The container %s is already running.\", container.Id)\n\t}\n\tif err := container.EnsureMounted(); err != nil {\n\t\treturn err\n\t}\n\tif err := container.allocateNetwork(); err != nil {\n\t\treturn err\n\t}\n\n\t// Make sure the config is compatible with the current kernel\n\tif container.Config.Memory > 0 && !container.runtime.capabilities.MemoryLimit {\n\t\tlog.Printf(\"WARNING: Your kernel does not support memory limit capabilities. Limitation discarded.\\n\")\n\t\tcontainer.Config.Memory = 0\n\t}\n\tif container.Config.Memory > 0 && !container.runtime.capabilities.SwapLimit {\n\t\tlog.Printf(\"WARNING: Your kernel does not support swap limit capabilities. Limitation discarded.\\n\")\n\t\tcontainer.Config.MemorySwap = -1\n\t}\n\tcontainer.Volumes = make(map[string]string)\n\n\t// Create the requested volumes volumes\n\tfor volPath := range container.Config.Volumes {\n\t\tif c, err := container.runtime.volumes.Create(nil, container, \"\", \"\", nil); err != nil {\n\t\t\treturn err\n\t\t} else {\n\t\t\tif err := os.MkdirAll(path.Join(container.RootfsPath(), volPath), 0755); err != nil {\n\t\t\t\treturn nil\n\t\t\t}\n\t\t\tcontainer.Volumes[volPath] = c.Id\n\t\t}\n\t}\n\n\tif container.Config.VolumesFrom != \"\" {\n\t\tc := container.runtime.Get(container.Config.VolumesFrom)\n\t\tif c == nil {\n\t\t\treturn fmt.Errorf(\"Container %s not found. Impossible to mount its volumes\", container.Id)\n\t\t}\n\t\tfor volPath, id := range c.Volumes {\n\t\t\tif _, exists := container.Volumes[volPath]; exists {\n\t\t\t\treturn fmt.Errorf(\"The requested volume %s overlap one of the volume of the container %s\", volPath, c.Id)\n\t\t\t}\n\t\t\tif err := os.MkdirAll(path.Join(container.RootfsPath(), volPath), 0755); err != nil {\n\t\t\t\treturn nil\n\t\t\t}\n\t\t\tcontainer.Volumes[volPath] = id\n\t\t}\n\t}\n\n\tif err := container.generateLXCConfig(); err != nil {\n\t\treturn err\n\t}\n\n\tparams := []string{\n\t\t\"-n\", container.Id,\n```",
+        "summary": "Read lines 380-460 from container.go",
+        "terminal": false,
+        "artifact_changes": [
+          {
+            "artifact_id": "container.go",
+            "artifact_type": "file",
+            "change_type": "added",
+            "properties": {
+              "token_count": 1655
+            },
+            "actor": "assistant"
+          }
+        ],
+        "execution_completion": null
+      },
+      "parent_id": 3
+    },
+    {
+      "node_id": 5,
+      "assistant_message": "",
+      "action_steps": [
+        {
+          "action": {
+            "pattern": "lxc.cgroup.cpu.shares|MemorySwap|memory.limit_in_bytes|generateLXCConfig",
+            "include": "container.go",
+            "max_results": 20,
+            "action_args_class": "moatless.actions.grep_tool.GrepToolArgs"
+          },
+          "observation": {
+            "message": "Found 5 matches for regex pattern 'lxc.cgroup.cpu.shares|MemorySwap|memory.limit_in_bytes|generateLXCConfig' in files matching 'container.go'\n\n📄 container.go\n    Line 58: MemorySwap   int64 // Total memory usage (memory + swap); set `-1' to disable swap\n    Line 154: config.MemorySwap = -1\n    Line 227: func (container *Container) generateLXCConfig() error {\n    Line 423: container.Config.MemorySwap = -1\n    Line 455: if err := container.generateLXCConfig(); err != nil {\n\n",
+            "summary": "Found 5 matches in 1 files",
+            "terminal": false,
+            "properties": {
+              "total_matches": 5,
+              "total_files": 1,
+              "matches": [
+                {
+                  "file_path": "container.go",
+                  "line_num": 58,
+                  "content": "MemorySwap   int64 // Total memory usage (memory + swap); set `-1' to disable swap"
+                },
+                {
+                  "file_path": "container.go",
+                  "line_num": 154,
+                  "content": "config.MemorySwap = -1"
+                },
+                {
+                  "file_path": "container.go",
+                  "line_num": 227,
+                  "content": "func (container *Container) generateLXCConfig() error {"
+                },
+                {
+                  "file_path": "container.go",
+                  "line_num": 423,
+                  "content": "container.Config.MemorySwap = -1"
+                },
+                {
+                  "file_path": "container.go",
+                  "line_num": 455,
+                  "content": "if err := container.generateLXCConfig(); err != nil {"
+                }
+              ],
+              "max_results": 20,
+              "pattern": "lxc.cgroup.cpu.shares|MemorySwap|memory.limit_in_bytes|generateLXCConfig",
+              "include": "container.go"
+            },
+            "artifact_changes": []
+          },
+          "start_time": "2026-06-08T03:50:43.890566",
+          "end_time": "2026-06-08T03:50:43.914697"
+        }
+      ],
+      "file_context": {
+        "max_tokens": 8000,
+        "files": [
+          {
+            "file_path": "container.go",
+            "spans": [
+              {
+                "span_id": "impl",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Container",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:5",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Config",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:6",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "ParseRun",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:7",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "NetworkSettings",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:8",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "PortMappingHuman",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:10",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Inject",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:12",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Cmd",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Attach",
+                "start_line": 380,
+                "end_line": 380,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:20",
+                "start_line": 380,
+                "end_line": 380,
+                "pinned": false
+              },
+              {
+                "span_id": "Start",
+                "start_line": 380,
+                "end_line": 380,
+                "pinned": false
+              }
+            ],
+            "show_all_spans": false,
+            "patch": null
+          }
+        ],
+        "test_files": []
+      },
+      "possible_actions": [
+        "GrepTool",
+        "ListFiles",
+        "ViewCode",
+        "ReadFile",
+        "Think",
+        "StringReplace",
+        "Finish"
+      ],
+      "completions": {
+        "build_action": {
+          "model": "openai/gpt-5.3-codex",
+          "start_time": 1780890641949.0537,
+          "end_time": 1780890643890.4055,
+          "attempts": [
+            {
+              "start_time": 1780890641949.0537,
+              "end_time": 1780890643890.2817,
+              "success": true,
+              "attempt_number": 1,
+              "usage": {
+                "completion_cost": 0.0028447999999999998,
+                "completion_tokens": 48,
+                "prompt_tokens": 4928,
+                "cache_read_tokens": 4096,
+                "cache_write_tokens": 0
+              }
+            }
+          ]
+        }
+      },
+      "output": {
+        "message": "Found 5 matches for regex pattern 'lxc.cgroup.cpu.shares|MemorySwap|memory.limit_in_bytes|generateLXCConfig' in files matching 'container.go'\n\n📄 container.go\n    Line 58: MemorySwap   int64 // Total memory usage (memory + swap); set `-1' to disable swap\n    Line 154: config.MemorySwap = -1\n    Line 227: func (container *Container) generateLXCConfig() error {\n    Line 423: container.Config.MemorySwap = -1\n    Line 455: if err := container.generateLXCConfig(); err != nil {\n\n",
+        "summary": "Found 5 matches in 1 files",
+        "terminal": false,
+        "properties": {
+          "total_matches": 5,
+          "total_files": 1,
+          "matches": [
+            {
+              "file_path": "container.go",
+              "line_num": 58,
+              "content": "MemorySwap   int64 // Total memory usage (memory + swap); set `-1' to disable swap"
+            },
+            {
+              "file_path": "container.go",
+              "line_num": 154,
+              "content": "config.MemorySwap = -1"
+            },
+            {
+              "file_path": "container.go",
+              "line_num": 227,
+              "content": "func (container *Container) generateLXCConfig() error {"
+            },
+            {
+              "file_path": "container.go",
+              "line_num": 423,
+              "content": "container.Config.MemorySwap = -1"
+            },
+            {
+              "file_path": "container.go",
+              "line_num": 455,
+              "content": "if err := container.generateLXCConfig(); err != nil {"
+            }
+          ],
+          "max_results": 20,
+          "pattern": "lxc.cgroup.cpu.shares|MemorySwap|memory.limit_in_bytes|generateLXCConfig",
+          "include": "container.go"
+        },
+        "artifact_changes": [],
+        "execution_completion": null
+      },
+      "parent_id": 4
+    },
+    {
+      "node_id": 6,
+      "assistant_message": "",
+      "action_steps": [
+        {
+          "action": {
+            "file_path": "container.go",
+            "start_line": 227,
+            "end_line": 320,
+            "action_args_class": "moatless.actions.read_file.ReadFileArgs"
+          },
+          "observation": {
+            "message": "```container.go lines 227-320\nfunc (container *Container) generateLXCConfig() error {\n\tfo, err := os.Create(container.lxcConfigPath())\n\tif err != nil {\n\t\treturn err\n\t}\n\tdefer fo.Close()\n\tif err := LxcTemplateCompiled.Execute(fo, container); err != nil {\n\t\treturn err\n\t}\n\treturn nil\n}\n\nfunc (container *Container) startPty() error {\n\tptyMaster, ptySlave, err := pty.Open()\n\tif err != nil {\n\t\treturn err\n\t}\n\tcontainer.ptyMaster = ptyMaster\n\tcontainer.cmd.Stdout = ptySlave\n\tcontainer.cmd.Stderr = ptySlave\n\n\t// Copy the PTYs to our broadcasters\n\tgo func() {\n\t\tdefer container.stdout.CloseWriters()\n\t\tDebugf(\"[startPty] Begin of stdout pipe\")\n\t\tio.Copy(container.stdout, ptyMaster)\n\t\tDebugf(\"[startPty] End of stdout pipe\")\n\t}()\n\n\t// stdin\n\tif container.Config.OpenStdin {\n\t\tcontainer.cmd.Stdin = ptySlave\n\t\tcontainer.cmd.SysProcAttr = &syscall.SysProcAttr{Setctty: true, Setsid: true}\n\t\tgo func() {\n\t\t\tdefer container.stdin.Close()\n\t\t\tDebugf(\"[startPty] Begin of stdin pipe\")\n\t\t\tio.Copy(ptyMaster, container.stdin)\n\t\t\tDebugf(\"[startPty] End of stdin pipe\")\n\t\t}()\n\t}\n\tif err := container.cmd.Start(); err != nil {\n\t\treturn err\n\t}\n\tptySlave.Close()\n\treturn nil\n}\n\nfunc (container *Container) start() error {\n\tcontainer.cmd.Stdout = container.stdout\n\tcontainer.cmd.Stderr = container.stderr\n\tif container.Config.OpenStdin {\n\t\tstdin, err := container.cmd.StdinPipe()\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t\tgo func() {\n\t\t\tdefer stdin.Close()\n\t\t\tDebugf(\"Begin of stdin pipe [start]\")\n\t\t\tio.Copy(stdin, container.stdin)\n\t\t\tDebugf(\"End of stdin pipe [start]\")\n\t\t}()\n\t}\n\treturn container.cmd.Start()\n}\n\nfunc (container *Container) Attach(stdin io.ReadCloser, stdinCloser io.Closer, stdout io.Writer, stderr io.Writer) chan error {\n\tvar cStdout, cStderr io.ReadCloser\n\n\tvar nJobs int\n\terrors := make(chan error, 3)\n\tif stdin != nil && container.Config.OpenStdin {\n\t\tnJobs += 1\n\t\tif cStdin, err := container.StdinPipe(); err != nil {\n\t\t\terrors <- err\n\t\t} else {\n\t\t\tgo func() {\n\t\t\t\tDebugf(\"[start] attach stdin\\n\")\n\t\t\t\tdefer Debugf(\"[end] attach stdin\\n\")\n\t\t\t\t// No matter what, when stdin is closed (io.Copy unblock), close stdout and stderr\n\t\t\t\tif cStdout != nil {\n\t\t\t\t\tdefer cStdout.Close()\n\t\t\t\t}\n\t\t\t\tif cStderr != nil {\n\t\t\t\t\tdefer cStderr.Close()\n\t\t\t\t}\n\t\t\t\tif container.Config.StdinOnce && !container.Config.Tty {\n\t\t\t\t\tdefer cStdin.Close()\n\t\t\t\t}\n\t\t\t\tif container.Config.Tty {\n\t\t\t\t\t_, err = CopyEscapable(cStdin, stdin)\n\t\t\t\t} else {\n\t\t\t\t\t_, err = io.Copy(cStdin, stdin)\n\t\t\t\t}\n\t\t\t\tif err != nil {\n```",
+            "summary": "Read lines 227-320 from container.go",
+            "terminal": false,
+            "artifact_changes": [
+              {
+                "artifact_id": "container.go",
+                "artifact_type": "file",
+                "change_type": "added",
+                "properties": {
+                  "token_count": 418
+                },
+                "actor": "assistant"
+              }
+            ]
+          },
+          "start_time": "2026-06-08T03:50:46.906318",
+          "end_time": "2026-06-08T03:50:47.062536"
+        }
+      ],
+      "file_context": {
+        "max_tokens": 8000,
+        "files": [
+          {
+            "file_path": "container.go",
+            "spans": [
+              {
+                "span_id": "impl",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Container",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:5",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Config",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:6",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "ParseRun",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:7",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "NetworkSettings",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:8",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "PortMappingHuman",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:10",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Inject",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:12",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Cmd",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Attach",
+                "start_line": 380,
+                "end_line": 380,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:20",
+                "start_line": 380,
+                "end_line": 380,
+                "pinned": false
+              },
+              {
+                "span_id": "Start",
+                "start_line": 380,
+                "end_line": 380,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:16",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "generateLXCConfig",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:17",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "startPty",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:18",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "start",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:19",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              }
+            ],
+            "show_all_spans": false,
+            "patch": null
+          }
+        ],
+        "test_files": []
+      },
+      "possible_actions": [
+        "GrepTool",
+        "ListFiles",
+        "ViewCode",
+        "ReadFile",
+        "Think",
+        "StringReplace",
+        "Finish"
+      ],
+      "completions": {
+        "build_action": {
+          "model": "openai/gpt-5.3-codex",
+          "start_time": 1780890643920.7222,
+          "end_time": 1780890646906.1094,
+          "attempts": [
+            {
+              "start_time": 1780890643920.7222,
+              "end_time": 1780890646905.9353,
+              "success": true,
+              "attempt_number": 1,
+              "usage": {
+                "completion_cost": 0.0017157,
+                "completion_tokens": 30,
+                "prompt_tokens": 5118,
+                "cache_read_tokens": 4864,
+                "cache_write_tokens": 0
+              }
+            }
+          ]
+        }
+      },
+      "output": {
+        "message": "```container.go lines 227-320\nfunc (container *Container) generateLXCConfig() error {\n\tfo, err := os.Create(container.lxcConfigPath())\n\tif err != nil {\n\t\treturn err\n\t}\n\tdefer fo.Close()\n\tif err := LxcTemplateCompiled.Execute(fo, container); err != nil {\n\t\treturn err\n\t}\n\treturn nil\n}\n\nfunc (container *Container) startPty() error {\n\tptyMaster, ptySlave, err := pty.Open()\n\tif err != nil {\n\t\treturn err\n\t}\n\tcontainer.ptyMaster = ptyMaster\n\tcontainer.cmd.Stdout = ptySlave\n\tcontainer.cmd.Stderr = ptySlave\n\n\t// Copy the PTYs to our broadcasters\n\tgo func() {\n\t\tdefer container.stdout.CloseWriters()\n\t\tDebugf(\"[startPty] Begin of stdout pipe\")\n\t\tio.Copy(container.stdout, ptyMaster)\n\t\tDebugf(\"[startPty] End of stdout pipe\")\n\t}()\n\n\t// stdin\n\tif container.Config.OpenStdin {\n\t\tcontainer.cmd.Stdin = ptySlave\n\t\tcontainer.cmd.SysProcAttr = &syscall.SysProcAttr{Setctty: true, Setsid: true}\n\t\tgo func() {\n\t\t\tdefer container.stdin.Close()\n\t\t\tDebugf(\"[startPty] Begin of stdin pipe\")\n\t\t\tio.Copy(ptyMaster, container.stdin)\n\t\t\tDebugf(\"[startPty] End of stdin pipe\")\n\t\t}()\n\t}\n\tif err := container.cmd.Start(); err != nil {\n\t\treturn err\n\t}\n\tptySlave.Close()\n\treturn nil\n}\n\nfunc (container *Container) start() error {\n\tcontainer.cmd.Stdout = container.stdout\n\tcontainer.cmd.Stderr = container.stderr\n\tif container.Config.OpenStdin {\n\t\tstdin, err := container.cmd.StdinPipe()\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t\tgo func() {\n\t\t\tdefer stdin.Close()\n\t\t\tDebugf(\"Begin of stdin pipe [start]\")\n\t\t\tio.Copy(stdin, container.stdin)\n\t\t\tDebugf(\"End of stdin pipe [start]\")\n\t\t}()\n\t}\n\treturn container.cmd.Start()\n}\n\nfunc (container *Container) Attach(stdin io.ReadCloser, stdinCloser io.Closer, stdout io.Writer, stderr io.Writer) chan error {\n\tvar cStdout, cStderr io.ReadCloser\n\n\tvar nJobs int\n\terrors := make(chan error, 3)\n\tif stdin != nil && container.Config.OpenStdin {\n\t\tnJobs += 1\n\t\tif cStdin, err := container.StdinPipe(); err != nil {\n\t\t\terrors <- err\n\t\t} else {\n\t\t\tgo func() {\n\t\t\t\tDebugf(\"[start] attach stdin\\n\")\n\t\t\t\tdefer Debugf(\"[end] attach stdin\\n\")\n\t\t\t\t// No matter what, when stdin is closed (io.Copy unblock), close stdout and stderr\n\t\t\t\tif cStdout != nil {\n\t\t\t\t\tdefer cStdout.Close()\n\t\t\t\t}\n\t\t\t\tif cStderr != nil {\n\t\t\t\t\tdefer cStderr.Close()\n\t\t\t\t}\n\t\t\t\tif container.Config.StdinOnce && !container.Config.Tty {\n\t\t\t\t\tdefer cStdin.Close()\n\t\t\t\t}\n\t\t\t\tif container.Config.Tty {\n\t\t\t\t\t_, err = CopyEscapable(cStdin, stdin)\n\t\t\t\t} else {\n\t\t\t\t\t_, err = io.Copy(cStdin, stdin)\n\t\t\t\t}\n\t\t\t\tif err != nil {\n```",
+        "summary": "Read lines 227-320 from container.go",
+        "terminal": false,
+        "artifact_changes": [
+          {
+            "artifact_id": "container.go",
+            "artifact_type": "file",
+            "change_type": "added",
+            "properties": {
+              "token_count": 418
+            },
+            "actor": "assistant"
+          }
+        ],
+        "execution_completion": null
+      },
+      "parent_id": 5
+    },
+    {
+      "node_id": 7,
+      "assistant_message": "",
+      "action_steps": [
+        {
+          "action": {
+            "pattern": "MemorySwap|memory.soft_limit_in_bytes|LxcTemplateCompiled|cpu.shares",
+            "include": "*.go",
+            "max_results": 50,
+            "action_args_class": "moatless.actions.grep_tool.GrepToolArgs"
+          },
+          "observation": {
+            "message": "Found 17 matches for regex pattern 'MemorySwap|memory.soft_limit_in_bytes|LxcTemplateCompiled|cpu.shares' in files matching '*.go'\n\n📄 builder.go\n    Line 38: if userConf.MemorySwap == 0 {\n    Line 39: userConf.MemorySwap = imageConf.MemorySwap\n\n📄 container.go\n    Line 58: MemorySwap   int64 // Total memory usage (memory + swap); set `-1' to disable swap\n    Line 154: config.MemorySwap = -1\n    Line 233: if err := LxcTemplateCompiled.Execute(fo, container); err != nil {\n    Line 423: container.Config.MemorySwap = -1\n\n📄 lxc_template.go\n    Line 94: lxc.cgroup.memory.soft_limit_in_bytes = {{.Config.Memory}}\n    Line 95: {{with $memSwap := getMemorySwap .Config}}\n    Line 101: var LxcTemplateCompiled *template.Template\n    Line 103: func getMemorySwap(config *Config) int64 {\n    Line 104: // By default, MemorySwap is set to twice the size of RAM.\n    Line 105: // If you want to omit MemorySwap, set it to `-1'.\n    Line 106: if config.MemorySwap < 0 {\n    Line 115: \"getMemorySwap\": getMemorySwap,\n    Line 117: LxcTemplateCompiled, err = template.New(\"lxc\").Funcs(funcMap).Parse(LxcTemplate)\n\n📄 runtime.go\n    Line 229: _, err2 := ioutil.ReadFile(path.Join(cgroupMemoryMountpoint, \"memory.soft_limit_in_bytes\"))\n\n📄 utils.go\n    Line 488: a.MemorySwap != b.MemorySwap ||\n\n",
+            "summary": "Found 17 matches in 5 files",
+            "terminal": false,
+            "properties": {
+              "total_matches": 17,
+              "total_files": 5,
+              "matches": [
+                {
+                  "file_path": "runtime.go",
+                  "line_num": 229,
+                  "content": "_, err2 := ioutil.ReadFile(path.Join(cgroupMemoryMountpoint, \"memory.soft_limit_in_bytes\"))"
+                },
+                {
+                  "file_path": "utils.go",
+                  "line_num": 488,
+                  "content": "a.MemorySwap != b.MemorySwap ||"
+                },
+                {
+                  "file_path": "container.go",
+                  "line_num": 58,
+                  "content": "MemorySwap   int64 // Total memory usage (memory + swap); set `-1' to disable swap"
+                },
+                {
+                  "file_path": "container.go",
+                  "line_num": 154,
+                  "content": "config.MemorySwap = -1"
+                },
+                {
+                  "file_path": "container.go",
+                  "line_num": 233,
+                  "content": "if err := LxcTemplateCompiled.Execute(fo, container); err != nil {"
+                },
+                {
+                  "file_path": "container.go",
+                  "line_num": 423,
+                  "content": "container.Config.MemorySwap = -1"
+                },
+                {
+                  "file_path": "builder.go",
+                  "line_num": 38,
+                  "content": "if userConf.MemorySwap == 0 {"
+                },
+                {
+                  "file_path": "builder.go",
+                  "line_num": 39,
+                  "content": "userConf.MemorySwap = imageConf.MemorySwap"
+                },
+                {
+                  "file_path": "lxc_template.go",
+                  "line_num": 94,
+                  "content": "lxc.cgroup.memory.soft_limit_in_bytes = {{.Config.Memory}}"
+                },
+                {
+                  "file_path": "lxc_template.go",
+                  "line_num": 95,
+                  "content": "{{with $memSwap := getMemorySwap .Config}}"
+                },
+                {
+                  "file_path": "lxc_template.go",
+                  "line_num": 101,
+                  "content": "var LxcTemplateCompiled *template.Template"
+                },
+                {
+                  "file_path": "lxc_template.go",
+                  "line_num": 103,
+                  "content": "func getMemorySwap(config *Config) int64 {"
+                },
+                {
+                  "file_path": "lxc_template.go",
+                  "line_num": 104,
+                  "content": "// By default, MemorySwap is set to twice the size of RAM."
+                },
+                {
+                  "file_path": "lxc_template.go",
+                  "line_num": 105,
+                  "content": "// If you want to omit MemorySwap, set it to `-1'."
+                },
+                {
+                  "file_path": "lxc_template.go",
+                  "line_num": 106,
+                  "content": "if config.MemorySwap < 0 {"
+                },
+                {
+                  "file_path": "lxc_template.go",
+                  "line_num": 115,
+                  "content": "\"getMemorySwap\": getMemorySwap,"
+                },
+                {
+                  "file_path": "lxc_template.go",
+                  "line_num": 117,
+                  "content": "LxcTemplateCompiled, err = template.New(\"lxc\").Funcs(funcMap).Parse(LxcTemplate)"
+                }
+              ],
+              "max_results": 50,
+              "pattern": "MemorySwap|memory.soft_limit_in_bytes|LxcTemplateCompiled|cpu.shares",
+              "include": "*.go"
+            },
+            "artifact_changes": []
+          },
+          "start_time": "2026-06-08T03:50:51.124494",
+          "end_time": "2026-06-08T03:50:51.168227"
+        }
+      ],
+      "file_context": {
+        "max_tokens": 8000,
+        "files": [
+          {
+            "file_path": "container.go",
+            "spans": [
+              {
+                "span_id": "impl",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Container",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:5",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Config",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:6",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "ParseRun",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:7",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "NetworkSettings",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:8",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "PortMappingHuman",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:10",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Inject",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:12",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Cmd",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Attach",
+                "start_line": 380,
+                "end_line": 380,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:20",
+                "start_line": 380,
+                "end_line": 380,
+                "pinned": false
+              },
+              {
+                "span_id": "Start",
+                "start_line": 380,
+                "end_line": 380,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:16",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "generateLXCConfig",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:17",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "startPty",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:18",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "start",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:19",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              }
+            ],
+            "show_all_spans": false,
+            "patch": null
+          }
+        ],
+        "test_files": []
+      },
+      "possible_actions": [
+        "GrepTool",
+        "ListFiles",
+        "ViewCode",
+        "ReadFile",
+        "Think",
+        "StringReplace",
+        "Finish"
+      ],
+      "completions": {
+        "build_action": {
+          "model": "openai/gpt-5.3-codex",
+          "start_time": 1780890647068.7075,
+          "end_time": 1780890651124.3252,
+          "attempts": [
+            {
+              "start_time": 1780890647068.7075,
+              "end_time": 1780890651124.192,
+              "success": true,
+              "attempt_number": 1,
+              "usage": {
+                "completion_cost": 0.0030050999999999997,
+                "completion_tokens": 45,
+                "prompt_tokens": 5850,
+                "cache_read_tokens": 4992,
+                "cache_write_tokens": 0
+              }
+            }
+          ]
+        }
+      },
+      "output": {
+        "message": "Found 17 matches for regex pattern 'MemorySwap|memory.soft_limit_in_bytes|LxcTemplateCompiled|cpu.shares' in files matching '*.go'\n\n📄 builder.go\n    Line 38: if userConf.MemorySwap == 0 {\n    Line 39: userConf.MemorySwap = imageConf.MemorySwap\n\n📄 container.go\n    Line 58: MemorySwap   int64 // Total memory usage (memory + swap); set `-1' to disable swap\n    Line 154: config.MemorySwap = -1\n    Line 233: if err := LxcTemplateCompiled.Execute(fo, container); err != nil {\n    Line 423: container.Config.MemorySwap = -1\n\n📄 lxc_template.go\n    Line 94: lxc.cgroup.memory.soft_limit_in_bytes = {{.Config.Memory}}\n    Line 95: {{with $memSwap := getMemorySwap .Config}}\n    Line 101: var LxcTemplateCompiled *template.Template\n    Line 103: func getMemorySwap(config *Config) int64 {\n    Line 104: // By default, MemorySwap is set to twice the size of RAM.\n    Line 105: // If you want to omit MemorySwap, set it to `-1'.\n    Line 106: if config.MemorySwap < 0 {\n    Line 115: \"getMemorySwap\": getMemorySwap,\n    Line 117: LxcTemplateCompiled, err = template.New(\"lxc\").Funcs(funcMap).Parse(LxcTemplate)\n\n📄 runtime.go\n    Line 229: _, err2 := ioutil.ReadFile(path.Join(cgroupMemoryMountpoint, \"memory.soft_limit_in_bytes\"))\n\n📄 utils.go\n    Line 488: a.MemorySwap != b.MemorySwap ||\n\n",
+        "summary": "Found 17 matches in 5 files",
+        "terminal": false,
+        "properties": {
+          "total_matches": 17,
+          "total_files": 5,
+          "matches": [
+            {
+              "file_path": "runtime.go",
+              "line_num": 229,
+              "content": "_, err2 := ioutil.ReadFile(path.Join(cgroupMemoryMountpoint, \"memory.soft_limit_in_bytes\"))"
+            },
+            {
+              "file_path": "utils.go",
+              "line_num": 488,
+              "content": "a.MemorySwap != b.MemorySwap ||"
+            },
+            {
+              "file_path": "container.go",
+              "line_num": 58,
+              "content": "MemorySwap   int64 // Total memory usage (memory + swap); set `-1' to disable swap"
+            },
+            {
+              "file_path": "container.go",
+              "line_num": 154,
+              "content": "config.MemorySwap = -1"
+            },
+            {
+              "file_path": "container.go",
+              "line_num": 233,
+              "content": "if err := LxcTemplateCompiled.Execute(fo, container); err != nil {"
+            },
+            {
+              "file_path": "container.go",
+              "line_num": 423,
+              "content": "container.Config.MemorySwap = -1"
+            },
+            {
+              "file_path": "builder.go",
+              "line_num": 38,
+              "content": "if userConf.MemorySwap == 0 {"
+            },
+            {
+              "file_path": "builder.go",
+              "line_num": 39,
+              "content": "userConf.MemorySwap = imageConf.MemorySwap"
+            },
+            {
+              "file_path": "lxc_template.go",
+              "line_num": 94,
+              "content": "lxc.cgroup.memory.soft_limit_in_bytes = {{.Config.Memory}}"
+            },
+            {
+              "file_path": "lxc_template.go",
+              "line_num": 95,
+              "content": "{{with $memSwap := getMemorySwap .Config}}"
+            },
+            {
+              "file_path": "lxc_template.go",
+              "line_num": 101,
+              "content": "var LxcTemplateCompiled *template.Template"
+            },
+            {
+              "file_path": "lxc_template.go",
+              "line_num": 103,
+              "content": "func getMemorySwap(config *Config) int64 {"
+            },
+            {
+              "file_path": "lxc_template.go",
+              "line_num": 104,
+              "content": "// By default, MemorySwap is set to twice the size of RAM."
+            },
+            {
+              "file_path": "lxc_template.go",
+              "line_num": 105,
+              "content": "// If you want to omit MemorySwap, set it to `-1'."
+            },
+            {
+              "file_path": "lxc_template.go",
+              "line_num": 106,
+              "content": "if config.MemorySwap < 0 {"
+            },
+            {
+              "file_path": "lxc_template.go",
+              "line_num": 115,
+              "content": "\"getMemorySwap\": getMemorySwap,"
+            },
+            {
+              "file_path": "lxc_template.go",
+              "line_num": 117,
+              "content": "LxcTemplateCompiled, err = template.New(\"lxc\").Funcs(funcMap).Parse(LxcTemplate)"
+            }
+          ],
+          "max_results": 50,
+          "pattern": "MemorySwap|memory.soft_limit_in_bytes|LxcTemplateCompiled|cpu.shares",
+          "include": "*.go"
+        },
+        "artifact_changes": [],
+        "execution_completion": null
+      },
+      "parent_id": 6
+    },
+    {
+      "node_id": 8,
+      "assistant_message": "",
+      "action_steps": [
+        {
+          "action": {
+            "file_path": "lxc_template.go",
+            "start_line": 1,
+            "end_line": 140,
+            "action_args_class": "moatless.actions.read_file.ReadFileArgs"
+          },
+          "observation": {
+            "message": "```lxc_template.go lines 1-140\npackage docker\n\nimport (\n\t\"text/template\"\n)\n\nconst LxcTemplate = `\n# hostname\n{{if .Config.Hostname}}\nlxc.utsname = {{.Config.Hostname}}\n{{else}}\nlxc.utsname = {{.Id}}\n{{end}}\n#lxc.aa_profile = unconfined\n\n# network configuration\nlxc.network.type = veth\nlxc.network.flags = up\nlxc.network.link = {{.NetworkSettings.Bridge}}\nlxc.network.name = eth0\nlxc.network.mtu = 1500\nlxc.network.ipv4 = {{.NetworkSettings.IpAddress}}/{{.NetworkSettings.IpPrefixLen}}\n\n# root filesystem\n{{$ROOTFS := .RootfsPath}}\nlxc.rootfs = {{$ROOTFS}}\n\n# use a dedicated pts for the container (and limit the number of pseudo terminal\n# available)\nlxc.pts = 1024\n\n# disable the main console\nlxc.console = none\n\n# no controlling tty at all\nlxc.tty = 1\n\n# no implicit access to devices\nlxc.cgroup.devices.deny = a\n\n# /dev/null and zero\nlxc.cgroup.devices.allow = c 1:3 rwm\nlxc.cgroup.devices.allow = c 1:5 rwm\n\n# consoles\nlxc.cgroup.devices.allow = c 5:1 rwm\nlxc.cgroup.devices.allow = c 5:0 rwm\nlxc.cgroup.devices.allow = c 4:0 rwm\nlxc.cgroup.devices.allow = c 4:1 rwm\n\n# /dev/urandom,/dev/random\nlxc.cgroup.devices.allow = c 1:9 rwm\nlxc.cgroup.devices.allow = c 1:8 rwm\n\n# /dev/pts/* - pts namespaces are \"coming soon\"\nlxc.cgroup.devices.allow = c 136:* rwm\nlxc.cgroup.devices.allow = c 5:2 rwm\n\n# tuntap\nlxc.cgroup.devices.allow = c 10:200 rwm\n\n# fuse\n#lxc.cgroup.devices.allow = c 10:229 rwm\n\n# rtc\n#lxc.cgroup.devices.allow = c 254:0 rwm\n\n\n# standard mount point\nlxc.mount.entry = proc {{$ROOTFS}}/proc proc nosuid,nodev,noexec 0 0\nlxc.mount.entry = sysfs {{$ROOTFS}}/sys sysfs nosuid,nodev,noexec 0 0\nlxc.mount.entry = devpts {{$ROOTFS}}/dev/pts devpts newinstance,ptmxmode=0666,nosuid,noexec 0 0\n#lxc.mount.entry = varrun {{$ROOTFS}}/var/run tmpfs mode=755,size=4096k,nosuid,nodev,noexec 0 0\n#lxc.mount.entry = varlock {{$ROOTFS}}/var/lock tmpfs size=1024k,nosuid,nodev,noexec 0 0\n#lxc.mount.entry = shm {{$ROOTFS}}/dev/shm tmpfs size=65536k,nosuid,nodev,noexec 0 0\n\n# Inject docker-init\nlxc.mount.entry = {{.SysInitPath}} {{$ROOTFS}}/sbin/init none bind,ro 0 0\n\n# In order to get a working DNS environment, mount bind (ro) the host's /etc/resolv.conf into the container\nlxc.mount.entry = {{.ResolvConfPath}} {{$ROOTFS}}/etc/resolv.conf none bind,ro 0 0\n{{if .Volumes}}\n{{range $virtualPath, $realPath := .GetVolumes}}\nlxc.mount.entry = {{$realPath}} {{$ROOTFS}}/{{$virtualPath}} none bind,rw 0 0\n{{end}}\n{{end}}\n\n# drop linux capabilities (apply mainly to the user root in the container)\nlxc.cap.drop = audit_control audit_write mac_admin mac_override mknod setfcap setpcap sys_admin sys_boot sys_module sys_nice sys_pacct sys_rawio sys_resource sys_time sys_tty_config\n\n# limits\n{{if .Config.Memory}}\nlxc.cgroup.memory.limit_in_bytes = {{.Config.Memory}}\nlxc.cgroup.memory.soft_limit_in_bytes = {{.Config.Memory}}\n{{with $memSwap := getMemorySwap .Config}}\nlxc.cgroup.memory.memsw.limit_in_bytes = {{$memSwap}}\n{{end}}\n{{end}}\n`\n\nvar LxcTemplateCompiled *template.Template\n\nfunc getMemorySwap(config *Config) int64 {\n\t// By default, MemorySwap is set to twice the size of RAM.\n\t// If you want to omit MemorySwap, set it to `-1'.\n\tif config.MemorySwap < 0 {\n\t\treturn 0\n\t}\n\treturn config.Memory * 2\n}\n\nfunc init() {\n\tvar err error\n\tfuncMap := template.FuncMap{\n\t\t\"getMemorySwap\": getMemorySwap,\n\t}\n\tLxcTemplateCompiled, err = template.New(\"lxc\").Funcs(funcMap).Parse(LxcTemplate)\n\tif err != nil {\n\t\tpanic(err)\n\t}\n}\n\n```",
+            "summary": "Read lines 1-140 from lxc_template.go",
+            "terminal": false,
+            "artifact_changes": [
+              {
+                "artifact_id": "lxc_template.go",
+                "artifact_type": "file",
+                "change_type": "added",
+                "properties": {
+                  "token_count": 1083
+                },
+                "actor": "assistant"
+              }
+            ]
+          },
+          "start_time": "2026-06-08T03:50:53.014150",
+          "end_time": "2026-06-08T03:50:53.021258"
+        }
+      ],
+      "file_context": {
+        "max_tokens": 8000,
+        "files": [
+          {
+            "file_path": "container.go",
+            "spans": [
+              {
+                "span_id": "impl",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Container",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:5",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Config",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:6",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "ParseRun",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:7",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "NetworkSettings",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:8",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "PortMappingHuman",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:10",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Inject",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:12",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Cmd",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Attach",
+                "start_line": 380,
+                "end_line": 380,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:20",
+                "start_line": 380,
+                "end_line": 380,
+                "pinned": false
+              },
+              {
+                "span_id": "Start",
+                "start_line": 380,
+                "end_line": 380,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:16",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "generateLXCConfig",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:17",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "startPty",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:18",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "start",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:19",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              }
+            ],
+            "show_all_spans": false,
+            "patch": null
+          },
+          {
+            "file_path": "lxc_template.go",
+            "spans": [
+              {
+                "span_id": "impl",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:5",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:6",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "getMemorySwap",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:9",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "init",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              }
+            ],
+            "show_all_spans": false,
+            "patch": null
+          }
+        ],
+        "test_files": []
+      },
+      "possible_actions": [
+        "GrepTool",
+        "ListFiles",
+        "ViewCode",
+        "ReadFile",
+        "Think",
+        "StringReplace",
+        "Finish"
+      ],
+      "completions": {
+        "build_action": {
+          "model": "openai/gpt-5.3-codex",
+          "start_time": 1780890651175.4717,
+          "end_time": 1780890653013.9878,
+          "attempts": [
+            {
+              "start_time": 1780890651175.4717,
+              "end_time": 1780890653013.8657,
+              "success": true,
+              "attempt_number": 1,
+              "usage": {
+                "completion_cost": 0.002352,
+                "completion_tokens": 32,
+                "prompt_tokens": 6272,
+                "cache_read_tokens": 5760,
+                "cache_write_tokens": 0
+              }
+            }
+          ]
+        }
+      },
+      "output": {
+        "message": "```lxc_template.go lines 1-140\npackage docker\n\nimport (\n\t\"text/template\"\n)\n\nconst LxcTemplate = `\n# hostname\n{{if .Config.Hostname}}\nlxc.utsname = {{.Config.Hostname}}\n{{else}}\nlxc.utsname = {{.Id}}\n{{end}}\n#lxc.aa_profile = unconfined\n\n# network configuration\nlxc.network.type = veth\nlxc.network.flags = up\nlxc.network.link = {{.NetworkSettings.Bridge}}\nlxc.network.name = eth0\nlxc.network.mtu = 1500\nlxc.network.ipv4 = {{.NetworkSettings.IpAddress}}/{{.NetworkSettings.IpPrefixLen}}\n\n# root filesystem\n{{$ROOTFS := .RootfsPath}}\nlxc.rootfs = {{$ROOTFS}}\n\n# use a dedicated pts for the container (and limit the number of pseudo terminal\n# available)\nlxc.pts = 1024\n\n# disable the main console\nlxc.console = none\n\n# no controlling tty at all\nlxc.tty = 1\n\n# no implicit access to devices\nlxc.cgroup.devices.deny = a\n\n# /dev/null and zero\nlxc.cgroup.devices.allow = c 1:3 rwm\nlxc.cgroup.devices.allow = c 1:5 rwm\n\n# consoles\nlxc.cgroup.devices.allow = c 5:1 rwm\nlxc.cgroup.devices.allow = c 5:0 rwm\nlxc.cgroup.devices.allow = c 4:0 rwm\nlxc.cgroup.devices.allow = c 4:1 rwm\n\n# /dev/urandom,/dev/random\nlxc.cgroup.devices.allow = c 1:9 rwm\nlxc.cgroup.devices.allow = c 1:8 rwm\n\n# /dev/pts/* - pts namespaces are \"coming soon\"\nlxc.cgroup.devices.allow = c 136:* rwm\nlxc.cgroup.devices.allow = c 5:2 rwm\n\n# tuntap\nlxc.cgroup.devices.allow = c 10:200 rwm\n\n# fuse\n#lxc.cgroup.devices.allow = c 10:229 rwm\n\n# rtc\n#lxc.cgroup.devices.allow = c 254:0 rwm\n\n\n# standard mount point\nlxc.mount.entry = proc {{$ROOTFS}}/proc proc nosuid,nodev,noexec 0 0\nlxc.mount.entry = sysfs {{$ROOTFS}}/sys sysfs nosuid,nodev,noexec 0 0\nlxc.mount.entry = devpts {{$ROOTFS}}/dev/pts devpts newinstance,ptmxmode=0666,nosuid,noexec 0 0\n#lxc.mount.entry = varrun {{$ROOTFS}}/var/run tmpfs mode=755,size=4096k,nosuid,nodev,noexec 0 0\n#lxc.mount.entry = varlock {{$ROOTFS}}/var/lock tmpfs size=1024k,nosuid,nodev,noexec 0 0\n#lxc.mount.entry = shm {{$ROOTFS}}/dev/shm tmpfs size=65536k,nosuid,nodev,noexec 0 0\n\n# Inject docker-init\nlxc.mount.entry = {{.SysInitPath}} {{$ROOTFS}}/sbin/init none bind,ro 0 0\n\n# In order to get a working DNS environment, mount bind (ro) the host's /etc/resolv.conf into the container\nlxc.mount.entry = {{.ResolvConfPath}} {{$ROOTFS}}/etc/resolv.conf none bind,ro 0 0\n{{if .Volumes}}\n{{range $virtualPath, $realPath := .GetVolumes}}\nlxc.mount.entry = {{$realPath}} {{$ROOTFS}}/{{$virtualPath}} none bind,rw 0 0\n{{end}}\n{{end}}\n\n# drop linux capabilities (apply mainly to the user root in the container)\nlxc.cap.drop = audit_control audit_write mac_admin mac_override mknod setfcap setpcap sys_admin sys_boot sys_module sys_nice sys_pacct sys_rawio sys_resource sys_time sys_tty_config\n\n# limits\n{{if .Config.Memory}}\nlxc.cgroup.memory.limit_in_bytes = {{.Config.Memory}}\nlxc.cgroup.memory.soft_limit_in_bytes = {{.Config.Memory}}\n{{with $memSwap := getMemorySwap .Config}}\nlxc.cgroup.memory.memsw.limit_in_bytes = {{$memSwap}}\n{{end}}\n{{end}}\n`\n\nvar LxcTemplateCompiled *template.Template\n\nfunc getMemorySwap(config *Config) int64 {\n\t// By default, MemorySwap is set to twice the size of RAM.\n\t// If you want to omit MemorySwap, set it to `-1'.\n\tif config.MemorySwap < 0 {\n\t\treturn 0\n\t}\n\treturn config.Memory * 2\n}\n\nfunc init() {\n\tvar err error\n\tfuncMap := template.FuncMap{\n\t\t\"getMemorySwap\": getMemorySwap,\n\t}\n\tLxcTemplateCompiled, err = template.New(\"lxc\").Funcs(funcMap).Parse(LxcTemplate)\n\tif err != nil {\n\t\tpanic(err)\n\t}\n}\n\n```",
+        "summary": "Read lines 1-140 from lxc_template.go",
+        "terminal": false,
+        "artifact_changes": [
+          {
+            "artifact_id": "lxc_template.go",
+            "artifact_type": "file",
+            "change_type": "added",
+            "properties": {
+              "token_count": 1083
+            },
+            "actor": "assistant"
+          }
+        ],
+        "execution_completion": null
+      },
+      "parent_id": 7
+    },
+    {
+      "node_id": 9,
+      "assistant_message": "",
+      "action_steps": [
+        {
+          "action": {
+            "path": "container.go",
+            "old_str": "\tflTty := cmd.Bool(\"t\", false, \"Allocate a pseudo-tty\")\n\tflMemory := cmd.Int64(\"m\", 0, \"Memory limit (in bytes)\")",
+            "new_str": "\tflTty := cmd.Bool(\"t\", false, \"Allocate a pseudo-tty\")\n\tflMemory := cmd.Int64(\"m\", 0, \"Memory limit (in bytes)\")\n\tflCpuShares := cmd.Int64(\"c\", 0, \"CPU shares (relative weight)\")",
+            "action_args_class": "moatless.actions.string_replace.StringReplaceArgs"
+          },
+          "observation": {
+            "message": "The file container.go has been edited. Here's the result of running `cat -n` on a snippet of container.go:\n    88\t\tflDetach := cmd.Bool(\"d\", false, \"Detached mode: leave the container running in the background\")\n    89\t\tflAttach := NewAttachOpts()\n    90\t\tcmd.Var(flAttach, \"a\", \"Attach to stdin, stdout or stderr.\")\n    91\t\tflStdin := cmd.Bool(\"i\", false, \"Keep stdin open even if not attached\")\n    92\t\tflTty := cmd.Bool(\"t\", false, \"Allocate a pseudo-tty\")\n    93\t\tflMemory := cmd.Int64(\"m\", 0, \"Memory limit (in bytes)\")\n    94\t\tflCpuShares := cmd.Int64(\"c\", 0, \"CPU shares (relative weight)\")\n    95\t\n    96\t\tif *flMemory > 0 && !capabilities.MemoryLimit {\n    97\t\t\tfmt.Fprintf(stdout, \"WARNING: Your kernel does not support memory limit capabilities. Limitation discarded.\\n\")\n    98\t\t\t*flMemory = 0\nReview the changes and make sure they are as expected. Edit the file again if necessary. Remember to verify the changes by running tests and adding new tests if necessary.",
+            "summary": "The file container.go has been edited. Review the changes and make sure they are as expected. Edit the file again if necessary. Remember to verify the changes by running tests and adding new tests if necessary.",
+            "terminal": false,
+            "properties": {},
+            "artifact_changes": [
+              {
+                "artifact_id": "container.go",
+                "artifact_type": "file",
+                "change_type": "updated",
+                "properties": {
+                  "added_lines": 0,
+                  "removed_lines": 0
+                },
+                "actor": "assistant"
+              }
+            ]
+          },
+          "start_time": "2026-06-08T03:50:55.528255",
+          "end_time": "2026-06-08T03:50:55.639071"
+        }
+      ],
+      "file_context": {
+        "max_tokens": 8000,
+        "files": [
+          {
+            "file_path": "container.go",
+            "patch": "--- a/container.go\n+++ b/container.go\n@@ -86,6 +86,7 @@\n \tflStdin := cmd.Bool(\"i\", false, \"Keep stdin open even if not attached\")\n \tflTty := cmd.Bool(\"t\", false, \"Allocate a pseudo-tty\")\n \tflMemory := cmd.Int64(\"m\", 0, \"Memory limit (in bytes)\")\n+\tflCpuShares := cmd.Int64(\"c\", 0, \"CPU shares (relative weight)\")\n \n \tif *flMemory > 0 && !capabilities.MemoryLimit {\n \t\tfmt.Fprintf(stdout, \"WARNING: Your kernel does not support memory limit capabilities. Limitation discarded.\\n\")\n",
+            "spans": [
+              {
+                "span_id": "impl",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Container",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:5",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Config",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:6",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "ParseRun",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:7",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "NetworkSettings",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:8",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "PortMappingHuman",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:10",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Inject",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:12",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Cmd",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Attach",
+                "start_line": 380,
+                "end_line": 380,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:20",
+                "start_line": 380,
+                "end_line": 380,
+                "pinned": false
+              },
+              {
+                "span_id": "Start",
+                "start_line": 380,
+                "end_line": 380,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:16",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "generateLXCConfig",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:17",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "startPty",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:18",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "start",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:19",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              }
+            ],
+            "show_all_spans": false
+          },
+          {
+            "file_path": "lxc_template.go",
+            "spans": [
+              {
+                "span_id": "impl",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:5",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:6",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "getMemorySwap",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:9",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "init",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              }
+            ],
+            "show_all_spans": false,
+            "patch": null
+          }
+        ],
+        "test_files": []
+      },
+      "possible_actions": [
+        "GrepTool",
+        "ListFiles",
+        "ViewCode",
+        "ReadFile",
+        "Think",
+        "StringReplace",
+        "Finish"
+      ],
+      "completions": {
+        "build_action": {
+          "model": "openai/gpt-5.3-codex",
+          "start_time": 1780890653029.2192,
+          "end_time": 1780890655528.0327,
+          "attempts": [
+            {
+              "start_time": 1780890653029.2192,
+              "end_time": 1780890655527.831,
+              "success": true,
+              "attempt_number": 1,
+              "usage": {
+                "completion_cost": 0.00526295,
+                "completion_tokens": 141,
+                "prompt_tokens": 7409,
+                "cache_read_tokens": 6144,
+                "cache_write_tokens": 0
+              }
+            }
+          ]
+        }
+      },
+      "output": {
+        "message": "The file container.go has been edited. Here's the result of running `cat -n` on a snippet of container.go:\n    88\t\tflDetach := cmd.Bool(\"d\", false, \"Detached mode: leave the container running in the background\")\n    89\t\tflAttach := NewAttachOpts()\n    90\t\tcmd.Var(flAttach, \"a\", \"Attach to stdin, stdout or stderr.\")\n    91\t\tflStdin := cmd.Bool(\"i\", false, \"Keep stdin open even if not attached\")\n    92\t\tflTty := cmd.Bool(\"t\", false, \"Allocate a pseudo-tty\")\n    93\t\tflMemory := cmd.Int64(\"m\", 0, \"Memory limit (in bytes)\")\n    94\t\tflCpuShares := cmd.Int64(\"c\", 0, \"CPU shares (relative weight)\")\n    95\t\n    96\t\tif *flMemory > 0 && !capabilities.MemoryLimit {\n    97\t\t\tfmt.Fprintf(stdout, \"WARNING: Your kernel does not support memory limit capabilities. Limitation discarded.\\n\")\n    98\t\t\t*flMemory = 0\nReview the changes and make sure they are as expected. Edit the file again if necessary. Remember to verify the changes by running tests and adding new tests if necessary.",
+        "summary": "The file container.go has been edited. Review the changes and make sure they are as expected. Edit the file again if necessary. Remember to verify the changes by running tests and adding new tests if necessary.",
+        "terminal": false,
+        "properties": {},
+        "artifact_changes": [
+          {
+            "artifact_id": "container.go",
+            "artifact_type": "file",
+            "change_type": "updated",
+            "properties": {
+              "added_lines": 0,
+              "removed_lines": 0
+            },
+            "actor": "assistant"
+          }
+        ],
+        "execution_completion": null
+      },
+      "parent_id": 8
+    },
+    {
+      "node_id": 10,
+      "assistant_message": "",
+      "action_steps": [
+        {
+          "action": {
+            "path": "container.go",
+            "old_str": "\t\tOpenStdin:    *flStdin,\n\t\tMemory:       *flMemory,\n\t\tAttachStdin:  flAttach.Get(\"stdin\"),",
+            "new_str": "\t\tOpenStdin:    *flStdin,\n\t\tMemory:       *flMemory,\n\t\tCpuShares:    *flCpuShares,\n\t\tAttachStdin:  flAttach.Get(\"stdin\"),",
+            "action_args_class": "moatless.actions.string_replace.StringReplaceArgs"
+          },
+          "observation": {
+            "message": "The file container.go has been edited. Here's the result of running `cat -n` on a snippet of container.go:\n   141\t\t\tHostname:     *flHostname,\n   142\t\t\tPortSpecs:    flPorts,\n   143\t\t\tUser:         *flUser,\n   144\t\t\tTty:          *flTty,\n   145\t\t\tOpenStdin:    *flStdin,\n   146\t\t\tMemory:       *flMemory,\n   147\t\t\tCpuShares:    *flCpuShares,\n   148\t\t\tAttachStdin:  flAttach.Get(\"stdin\"),\n   149\t\t\tAttachStdout: flAttach.Get(\"stdout\"),\n   150\t\t\tAttachStderr: flAttach.Get(\"stderr\"),\n   151\t\t\tEnv:          flEnv,\n   152\t\t\tCmd:          runCmd,\nReview the changes and make sure they are as expected. Edit the file again if necessary. Remember to verify the changes by running tests and adding new tests if necessary.",
+            "summary": "The file container.go has been edited. Review the changes and make sure they are as expected. Edit the file again if necessary. Remember to verify the changes by running tests and adding new tests if necessary.",
+            "terminal": false,
+            "properties": {},
+            "artifact_changes": [
+              {
+                "artifact_id": "container.go",
+                "artifact_type": "file",
+                "change_type": "updated",
+                "properties": {
+                  "added_lines": 0,
+                  "removed_lines": 0
+                },
+                "actor": "assistant"
+              }
+            ]
+          },
+          "start_time": "2026-06-08T03:50:58.565244",
+          "end_time": "2026-06-08T03:50:58.682951"
+        }
+      ],
+      "file_context": {
+        "max_tokens": 8000,
+        "files": [
+          {
+            "file_path": "container.go",
+            "patch": "--- a/container.go\n+++ b/container.go\n@@ -139,6 +139,7 @@\n \t\tTty:          *flTty,\n \t\tOpenStdin:    *flStdin,\n \t\tMemory:       *flMemory,\n+\t\tCpuShares:    *flCpuShares,\n \t\tAttachStdin:  flAttach.Get(\"stdin\"),\n \t\tAttachStdout: flAttach.Get(\"stdout\"),\n \t\tAttachStderr: flAttach.Get(\"stderr\"),\n",
+            "spans": [
+              {
+                "span_id": "impl",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Container",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:5",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Config",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:6",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "ParseRun",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:7",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "NetworkSettings",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:8",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "PortMappingHuman",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:10",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Inject",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:12",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Cmd",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Attach",
+                "start_line": 380,
+                "end_line": 380,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:20",
+                "start_line": 380,
+                "end_line": 380,
+                "pinned": false
+              },
+              {
+                "span_id": "Start",
+                "start_line": 380,
+                "end_line": 380,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:16",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "generateLXCConfig",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:17",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "startPty",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:18",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "start",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:19",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              }
+            ],
+            "show_all_spans": false
+          },
+          {
+            "file_path": "lxc_template.go",
+            "spans": [
+              {
+                "span_id": "impl",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:5",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:6",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "getMemorySwap",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:9",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "init",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              }
+            ],
+            "show_all_spans": false,
+            "patch": null
+          }
+        ],
+        "test_files": []
+      },
+      "possible_actions": [
+        "GrepTool",
+        "ListFiles",
+        "ViewCode",
+        "ReadFile",
+        "Think",
+        "StringReplace",
+        "Finish"
+      ],
+      "completions": {
+        "build_action": {
+          "model": "openai/gpt-5.3-codex",
+          "start_time": 1780890655651.13,
+          "end_time": 1780890658565.0063,
+          "attempts": [
+            {
+              "start_time": 1780890655651.13,
+              "end_time": 1780890658564.7935,
+              "success": true,
+              "attempt_number": 1,
+              "usage": {
+                "completion_cost": 0.0038143,
+                "completion_tokens": 115,
+                "prompt_tokens": 7826,
+                "cache_read_tokens": 7296,
+                "cache_write_tokens": 0
+              }
+            }
+          ]
+        }
+      },
+      "output": {
+        "message": "The file container.go has been edited. Here's the result of running `cat -n` on a snippet of container.go:\n   141\t\t\tHostname:     *flHostname,\n   142\t\t\tPortSpecs:    flPorts,\n   143\t\t\tUser:         *flUser,\n   144\t\t\tTty:          *flTty,\n   145\t\t\tOpenStdin:    *flStdin,\n   146\t\t\tMemory:       *flMemory,\n   147\t\t\tCpuShares:    *flCpuShares,\n   148\t\t\tAttachStdin:  flAttach.Get(\"stdin\"),\n   149\t\t\tAttachStdout: flAttach.Get(\"stdout\"),\n   150\t\t\tAttachStderr: flAttach.Get(\"stderr\"),\n   151\t\t\tEnv:          flEnv,\n   152\t\t\tCmd:          runCmd,\nReview the changes and make sure they are as expected. Edit the file again if necessary. Remember to verify the changes by running tests and adding new tests if necessary.",
+        "summary": "The file container.go has been edited. Review the changes and make sure they are as expected. Edit the file again if necessary. Remember to verify the changes by running tests and adding new tests if necessary.",
+        "terminal": false,
+        "properties": {},
+        "artifact_changes": [
+          {
+            "artifact_id": "container.go",
+            "artifact_type": "file",
+            "change_type": "updated",
+            "properties": {
+              "added_lines": 0,
+              "removed_lines": 0
+            },
+            "actor": "assistant"
+          }
+        ],
+        "execution_completion": null
+      },
+      "parent_id": 9
+    },
+    {
+      "node_id": 11,
+      "assistant_message": "",
+      "action_steps": [
+        {
+          "action": {
+            "path": "lxc_template.go",
+            "old_str": "{{end}}\n{{end}}\n`",
+            "new_str": "{{end}}\n{{end}}\n{{if .Config.CpuShares}}\nlxc.cgroup.cpu.shares = {{.Config.CpuShares}}\n{{end}}\n`",
+            "action_args_class": "moatless.actions.string_replace.StringReplaceArgs"
+          },
+          "observation": {
+            "message": "The file lxc_template.go has been edited. Here's the result of running `cat -n` on a snippet of lxc_template.go:\n    98\tlxc.cgroup.memory.limit_in_bytes = {{.Config.Memory}}\n    99\tlxc.cgroup.memory.soft_limit_in_bytes = {{.Config.Memory}}\n   100\t{{with $memSwap := getMemorySwap .Config}}\n   101\tlxc.cgroup.memory.memsw.limit_in_bytes = {{$memSwap}}\n   102\t{{end}}\n   103\t{{end}}\n   104\t{{if .Config.CpuShares}}\n   105\tlxc.cgroup.cpu.shares = {{.Config.CpuShares}}\n   106\t{{end}}\n   107\t`\n   108\t\n   109\tvar LxcTemplateCompiled *template.Template\n   110\t\n   111\tfunc getMemorySwap(config *Config) int64 {\nReview the changes and make sure they are as expected. Edit the file again if necessary. Remember to verify the changes by running tests and adding new tests if necessary.",
+            "summary": "The file lxc_template.go has been edited. Review the changes and make sure they are as expected. Edit the file again if necessary. Remember to verify the changes by running tests and adding new tests if necessary.",
+            "terminal": false,
+            "properties": {
+              "flags": [
+                "lines_not_in_context"
+              ]
+            },
+            "artifact_changes": [
+              {
+                "artifact_id": "lxc_template.go",
+                "artifact_type": "file",
+                "change_type": "updated",
+                "properties": {
+                  "added_lines": 0,
+                  "removed_lines": 0
+                },
+                "actor": "assistant"
+              }
+            ]
+          },
+          "start_time": "2026-06-08T03:51:02.827646",
+          "end_time": "2026-06-08T03:51:02.840144"
+        }
+      ],
+      "file_context": {
+        "max_tokens": 8000,
+        "files": [
+          {
+            "file_path": "container.go",
+            "patch": "--- a/container.go\n+++ b/container.go\n@@ -139,6 +139,7 @@\n \t\tTty:          *flTty,\n \t\tOpenStdin:    *flStdin,\n \t\tMemory:       *flMemory,\n+\t\tCpuShares:    *flCpuShares,\n \t\tAttachStdin:  flAttach.Get(\"stdin\"),\n \t\tAttachStdout: flAttach.Get(\"stdout\"),\n \t\tAttachStderr: flAttach.Get(\"stderr\"),\n",
+            "spans": [
+              {
+                "span_id": "impl",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Container",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:5",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Config",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:6",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "ParseRun",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:7",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "NetworkSettings",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:8",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "PortMappingHuman",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:10",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Inject",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:12",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Cmd",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Attach",
+                "start_line": 380,
+                "end_line": 380,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:20",
+                "start_line": 380,
+                "end_line": 380,
+                "pinned": false
+              },
+              {
+                "span_id": "Start",
+                "start_line": 380,
+                "end_line": 380,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:16",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "generateLXCConfig",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:17",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "startPty",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:18",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "start",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:19",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              }
+            ],
+            "show_all_spans": false
+          },
+          {
+            "file_path": "lxc_template.go",
+            "patch": "--- a/lxc_template.go\n+++ b/lxc_template.go\n@@ -96,6 +96,9 @@\n lxc.cgroup.memory.memsw.limit_in_bytes = {{$memSwap}}\n {{end}}\n {{end}}\n+{{if .Config.CpuShares}}\n+lxc.cgroup.cpu.shares = {{.Config.CpuShares}}\n+{{end}}\n `\n \n var LxcTemplateCompiled *template.Template\n",
+            "spans": [
+              {
+                "span_id": "impl",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:5",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:6",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "getMemorySwap",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:9",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "init",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              }
+            ],
+            "show_all_spans": false
+          }
+        ],
+        "test_files": []
+      },
+      "possible_actions": [
+        "GrepTool",
+        "ListFiles",
+        "ViewCode",
+        "ReadFile",
+        "Think",
+        "StringReplace",
+        "Finish"
+      ],
+      "completions": {
+        "build_action": {
+          "model": "openai/gpt-5.3-codex",
+          "start_time": 1780890658695.8542,
+          "end_time": 1780890662827.4028,
+          "attempts": [
+            {
+              "start_time": 1780890658695.8542,
+              "end_time": 1780890662827.1711,
+              "success": true,
+              "attempt_number": 1,
+              "usage": {
+                "completion_cost": 0.0030446500000000003,
+                "completion_tokens": 75,
+                "prompt_tokens": 8167,
+                "cache_read_tokens": 7808,
+                "cache_write_tokens": 0
+              }
+            }
+          ]
+        }
+      },
+      "output": {
+        "message": "The file lxc_template.go has been edited. Here's the result of running `cat -n` on a snippet of lxc_template.go:\n    98\tlxc.cgroup.memory.limit_in_bytes = {{.Config.Memory}}\n    99\tlxc.cgroup.memory.soft_limit_in_bytes = {{.Config.Memory}}\n   100\t{{with $memSwap := getMemorySwap .Config}}\n   101\tlxc.cgroup.memory.memsw.limit_in_bytes = {{$memSwap}}\n   102\t{{end}}\n   103\t{{end}}\n   104\t{{if .Config.CpuShares}}\n   105\tlxc.cgroup.cpu.shares = {{.Config.CpuShares}}\n   106\t{{end}}\n   107\t`\n   108\t\n   109\tvar LxcTemplateCompiled *template.Template\n   110\t\n   111\tfunc getMemorySwap(config *Config) int64 {\nReview the changes and make sure they are as expected. Edit the file again if necessary. Remember to verify the changes by running tests and adding new tests if necessary.",
+        "summary": "The file lxc_template.go has been edited. Review the changes and make sure they are as expected. Edit the file again if necessary. Remember to verify the changes by running tests and adding new tests if necessary.",
+        "terminal": false,
+        "properties": {
+          "flags": [
+            "lines_not_in_context"
+          ]
+        },
+        "artifact_changes": [
+          {
+            "artifact_id": "lxc_template.go",
+            "artifact_type": "file",
+            "change_type": "updated",
+            "properties": {
+              "added_lines": 0,
+              "removed_lines": 0
+            },
+            "actor": "assistant"
+          }
+        ],
+        "execution_completion": null
+      },
+      "parent_id": 10
+    },
+    {
+      "node_id": 12,
+      "assistant_message": "",
+      "action_steps": [
+        {
+          "action": {
+            "finish_reason": "Implemented remaining CPU shares support changes across the codebase: added run flag parsing for CPU shares in container.go (-c), wired parsed value into Config.CpuShares when building container config, and updated lxc_template.go to emit lxc.cgroup.cpu.shares when CpuShares is set. The known input hunk in Config struct was preserved.",
+            "is_terminal": true,
+            "action_args_class": "moatless.actions.finish.FinishArgs"
+          },
+          "observation": {
+            "message": "Finished",
+            "terminal": true,
+            "artifact_changes": []
+          },
+          "start_time": "2026-06-08T03:51:05.205844",
+          "end_time": "2026-06-08T03:51:05.206195"
+        }
+      ],
+      "file_context": {
+        "max_tokens": 8000,
+        "files": [
+          {
+            "file_path": "container.go",
+            "patch": "--- a/container.go\n+++ b/container.go\n@@ -139,6 +139,7 @@\n \t\tTty:          *flTty,\n \t\tOpenStdin:    *flStdin,\n \t\tMemory:       *flMemory,\n+\t\tCpuShares:    *flCpuShares,\n \t\tAttachStdin:  flAttach.Get(\"stdin\"),\n \t\tAttachStdout: flAttach.Get(\"stdout\"),\n \t\tAttachStderr: flAttach.Get(\"stderr\"),\n",
+            "spans": [
+              {
+                "span_id": "impl",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Container",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:5",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Config",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:6",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "ParseRun",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:7",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "NetworkSettings",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:8",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "PortMappingHuman",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:10",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Inject",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:12",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Cmd",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "Attach",
+                "start_line": 380,
+                "end_line": 380,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:20",
+                "start_line": 380,
+                "end_line": 380,
+                "pinned": false
+              },
+              {
+                "span_id": "Start",
+                "start_line": 380,
+                "end_line": 380,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:16",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "generateLXCConfig",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:17",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "startPty",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:18",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "start",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:19",
+                "start_line": 227,
+                "end_line": 227,
+                "pinned": false
+              }
+            ],
+            "show_all_spans": false
+          },
+          {
+            "file_path": "lxc_template.go",
+            "patch": "--- a/lxc_template.go\n+++ b/lxc_template.go\n@@ -96,6 +96,9 @@\n lxc.cgroup.memory.memsw.limit_in_bytes = {{$memSwap}}\n {{end}}\n {{end}}\n+{{if .Config.CpuShares}}\n+lxc.cgroup.cpu.shares = {{.Config.CpuShares}}\n+{{end}}\n `\n \n var LxcTemplateCompiled *template.Template\n",
+            "spans": [
+              {
+                "span_id": "impl",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:5",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:6",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "getMemorySwap",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "impl:9",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              },
+              {
+                "span_id": "init",
+                "start_line": 1,
+                "end_line": 1,
+                "pinned": false
+              }
+            ],
+            "show_all_spans": false
+          }
+        ],
+        "test_files": []
+      },
+      "possible_actions": [
+        "GrepTool",
+        "ListFiles",
+        "ViewCode",
+        "ReadFile",
+        "Think",
+        "StringReplace",
+        "Finish"
+      ],
+      "terminal": true,
+      "completions": {
+        "build_action": {
+          "model": "openai/gpt-5.3-codex",
+          "start_time": 1780890662853.377,
+          "end_time": 1780890665205.617,
+          "attempts": [
+            {
+              "start_time": 1780890662853.377,
+              "end_time": 1780890665205.4436,
+              "success": true,
+              "attempt_number": 1,
+              "usage": {
+                "completion_cost": 0.0034027,
+                "completion_tokens": 91,
+                "prompt_tokens": 8474,
+                "cache_read_tokens": 8064,
+                "cache_write_tokens": 0
+              }
+            }
+          ]
+        }
+      },
+      "output": {
+        "message": "Finished",
+        "terminal": true,
+        "artifact_changes": [],
+        "execution_completion": null
+      },
+      "parent_id": 11
+    }
+  ]
+}
